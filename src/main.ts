@@ -7,7 +7,7 @@ import {
   type RegimeId,
 } from './data/eaData';
 import { I18N, type Lang } from './data/i18n';
-import { LICENSE_TIERS, SITE_CONFIG, getTelegramUrl } from './data/pricing';
+import { LICENSE_TIERS, SITE_CONFIG, getWhatsAppUrl } from './data/pricing';
 import { initHeroCanvas } from './components/heroCanvas';
 import { formatSignedUsd, renderEquityAndHeatmap } from './components/equityChart';
 import {
@@ -19,7 +19,10 @@ import {
   type FxState,
 } from './components/calculator';
 
+type RouteView = 'home' | 'checkout';
+
 interface AppState {
+  route: RouteView;
   lang: Lang;
   activeEngine: EngineId;
   auditEngine: EngineId;
@@ -27,22 +30,42 @@ interface AppState {
   auditDeposit: number;
   selectedTierId: string;
   paymentTab: 'qris' | 'usdt';
+  buyerName: string;
   mt5AccountId: string;
   fx: FxState;
   mobileMenuOpen: boolean;
 }
 
+function parseRouteFromLocation(): {
+  route: RouteView;
+  tier?: string;
+  method?: 'qris' | 'usdt';
+} {
+  const path = window.location.pathname.toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  const route: RouteView = path === '/checkout' || path.startsWith('/checkout/') ? 'checkout' : 'home';
+  const tier = params.get('tier') || undefined;
+  const m = params.get('method');
+  const method = m === 'usdt' ? 'usdt' : m === 'qris' ? 'qris' : undefined;
+  return { route, tier, method };
+}
+
+const initialUrl = parseRouteFromLocation();
+const initialTier = LICENSE_TIERS.find((t) => t.id === initialUrl.tier) ?? LICENSE_TIERS[2];
+
 const state: AppState = {
+  route: initialUrl.route,
   lang: 'id',
   activeEngine: 'COMBO2',
   auditEngine: 'COMBO2',
   auditRegime: 'super2yr',
   auditDeposit: 200,
-  selectedTierId: 'quarterly',
-  paymentTab: 'qris',
+  selectedTierId: initialTier.id,
+  paymentTab: initialUrl.method ?? 'qris',
+  buyerName: '',
   mt5AccountId: '',
   fx: {
-    idrAmount: 999000,
+    idrAmount: initialTier.priceIdr,
     idrRate: SITE_CONFIG.fallbackIdrRate,
     myrRate: SITE_CONFIG.fallbackMyrRate,
     mode: 'loading',
@@ -68,9 +91,9 @@ const SVG = {
   cpu: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>`,
   clock: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
   lock: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
-  send: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+  whatsapp: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
   menu: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
-  qr: `<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7"/></svg>`,
+  arrowLeft: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
 };
 
 const FEATURE_ICONS = [SVG.shield, SVG.layers, SVG.activity, SVG.cpu, SVG.clock, SVG.lock];
@@ -79,13 +102,81 @@ function getSelectedTier() {
   return LICENSE_TIERS.find((t) => t.id === state.selectedTierId) ?? LICENSE_TIERS[2];
 }
 
-function buildConfirmationCommand(): string {
-  const tier = getSelectedTier();
-  const mt5 = state.mt5AccountId.trim() || '[NO_AKUN_MT5]';
-  if (state.paymentTab === 'qris') {
-    return `ORDER ETHEREA_SUITE ${tier.code} (${formatIdrExact(state.fx.idrAmount)} QRIS) MT5:${mt5}`;
+function navigateTo(route: RouteView, opts?: { tierId?: string; method?: 'qris' | 'usdt'; hash?: string }): void {
+  if (opts?.tierId) {
+    const found = LICENSE_TIERS.find((t) => t.id === opts.tierId);
+    if (found) {
+      state.selectedTierId = found.id;
+      state.fx.idrAmount = found.priceIdr;
+    }
   }
-  return `ORDER ETHEREA_SUITE ${tier.code} (${formatUsdt(state.fx.idrAmount, state.fx.idrRate)} BEP20) MT5:${mt5}`;
+  if (opts?.method) {
+    state.paymentTab = opts.method;
+  }
+  state.route = route;
+  state.mobileMenuOpen = false;
+
+  const targetUrl =
+    route === 'checkout'
+      ? `/checkout?tier=${encodeURIComponent(state.selectedTierId)}&method=${state.paymentTab}`
+      : opts?.hash
+        ? `/${opts.hash}`
+        : '/';
+
+  window.history.pushState({ route }, '', targetUrl);
+  renderApp();
+
+  if (route === 'home' && opts?.hash) {
+    const el = document.querySelector(opts.hash);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+}
+
+function buildWhatsAppOrderTemplate(): string {
+  const tier = getSelectedTier();
+  const isId = state.lang === 'id';
+  const buyer = state.buyerName.trim() || (isId ? '[Nama Anda]' : '[Your Name]');
+  const mt5 = state.mt5AccountId.trim() || (isId ? '[Menyusul / No. Akun MT5]' : '[Pending / MT5 ID]');
+  const idrFormatted = formatIdrExact(state.fx.idrAmount);
+  const usdtFormatted = formatUsdt(state.fx.idrAmount, state.fx.idrRate);
+  const methodLabel =
+    state.paymentTab === 'qris'
+      ? `QRIS (${SITE_CONFIG.qrisMerchantName})`
+      : 'USDT BNB Smart Chain (BEP20)';
+  const amountLine =
+    state.paymentTab === 'qris'
+      ? `${idrFormatted} (QRIS)`
+      : `${usdtFormatted} (≈ ${idrFormatted})`;
+
+  if (isId) {
+    return [
+      `Halo Admin ${SITE_CONFIG.brandName},`,
+      `Saya ingin konfirmasi pemesanan lisensi MT5 Suite:`,
+      ``,
+      `• Paket: ${tier.durationId} (${tier.code})`,
+      `• Nominal: ${amountLine}`,
+      `• Metode Bayar: ${methodLabel}`,
+      `• Nama: ${buyer}`,
+      `• No. Akun MT5: ${mt5}`,
+      ``,
+      `Bukti transfer saya lampirkan di chat ini. Mohon proses aktivasi lisensi EHSS + EFM + EGB & preset 1-klik VPS. Terima kasih!`,
+    ].join('\n');
+  }
+
+  return [
+    `Hello ${SITE_CONFIG.brandName} Admin,`,
+    `I would like to confirm my MT5 Suite license order:`,
+    ``,
+    `• Package: ${tier.durationEn} (${tier.code})`,
+    `• Amount: ${amountLine}`,
+    `• Payment Method: ${methodLabel}`,
+    `• Name: ${buyer}`,
+    `• MT5 Account ID: ${mt5}`,
+    ``,
+    `Payment receipt attached. Please proceed with activating my EHSS + EFM + EGB license & 1-click VPS presets. Thank you!`,
+  ].join('\n');
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -134,7 +225,7 @@ function renderEnginePanel(): void {
   const d = I18N[state.lang];
   const eng = ENGINES[state.activeEngine];
   const isId = state.lang === 'id';
-  const ddWarn = eng.id === 'EGB' || eng.id === 'COMBO1';
+  const ddHighlight = eng.id === 'EGB' || eng.id === 'COMBO1';
 
   host.innerHTML = `
     <div class="engine-panel-inner">
@@ -146,7 +237,7 @@ function renderEnginePanel(): void {
         </div>
         <div class="engine-actions">
           <button type="button" class="btn btn-outline btn-sm" id="btn-open-specs">${d.engines.openSpecs}</button>
-          <a href="#harga" class="btn btn-primary btn-sm">${d.engines.selectForCalc}</a>
+          <a href="/checkout?tier=${state.selectedTierId}" class="btn btn-primary btn-sm js-go-checkout">${d.engines.selectForCalc}</a>
         </div>
       </div>
 
@@ -161,7 +252,7 @@ function renderEnginePanel(): void {
         </div>
         <div class="mini-stat">
           <span class="lbl">${d.engines.metrics.dd}</span>
-          <span class="val ${ddWarn ? 'warn' : ''}">$${eng.super2yr.maxDdUsd.toFixed(2)} (${eng.super2yr.maxDdPct200.toFixed(1)}%)</span>
+          <span class="val ${ddHighlight ? 'warn' : ''}">$${eng.super2yr.maxDdUsd.toFixed(2)} (${eng.super2yr.maxDdPct200.toFixed(1)}%)</span>
         </div>
         <div class="mini-stat">
           <span class="lbl">${d.engines.metrics.boot}</span>
@@ -181,18 +272,24 @@ function renderEnginePanel(): void {
         <div class="meta-row"><span>Timeframe</span><span>${eng.timeframe}</span></div>
         <div class="meta-row"><span>${isId ? 'Sesi Aktif' : 'Active Session'}</span><span>${eng.sessionUtc}</span></div>
         <div class="meta-row"><span>${isId ? 'Eksposur Lot Maks' : 'Max Lot Exposure'}</span><span>${eng.maxConcurrentLot}</span></div>
-        <div class="meta-row"><span>${isId ? 'Modal Minimum' : 'Minimum Capital'}</span><span>${eng.minCapitalLabel}</span></div>
+        <div class="meta-row"><span>${isId ? 'Modal Rekomendasi' : 'Recommended Capital'}</span><span>${eng.minCapitalLabel}</span></div>
         <div class="meta-row"><span>Magic Number</span><span>${eng.magicNumber}</span></div>
         <div class="meta-row"><span>${isId ? 'Rekomendasi Akun' : 'Recommended Account'}</span><span>${isId ? eng.recommendedAccountId : eng.recommendedAccountEn}</span></div>
       </div>
 
-      <div class="honest-callout ${eng.id === 'EGB' ? 'danger' : ''}">
+      <div class="honest-callout">
         ${isId ? eng.honestNoteId : eng.honestNoteEn}
       </div>
     </div>
   `;
 
   document.getElementById('btn-open-specs')?.addEventListener('click', () => openSpecsDialog(eng.id));
+  host.querySelectorAll<HTMLAnchorElement>('.js-go-checkout').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigateTo('checkout');
+    });
+  });
 }
 
 function renderAuditSection(): void {
@@ -214,11 +311,11 @@ function renderAuditSection(): void {
     blindNoteEl.textContent = d.audit.blindUnavailable;
   }
 
-  guardrailEl.className = `guardrail-bar ${scenario.safeForColdStart ? 'safe' : 'danger'}`;
+  guardrailEl.className = `guardrail-bar ${scenario.safeForColdStart ? 'safe' : 'advisory'}`;
   guardrailEl.innerHTML = `
-    <span class="guardrail-tag">${scenario.safeForColdStart ? d.audit.safeBadge : d.audit.warnBadge}</span>
+    <span class="guardrail-tag">${scenario.safeForColdStart ? d.audit.safeBadge : d.audit.sizingBadge}</span>
     <span>${isId ? scenario.noteId : scenario.noteEn}</span>
-    <span class="mono"><strong>ROI:</strong> +${scenario.roiPct.toFixed(1)}% · <strong>Max DD:</strong> ${scenario.maxDdPct.toFixed(1)}% · <strong>Cold-Start Min:</strong> $${scenario.worstColdEq.toFixed(2)}</span>
+    <span class="mono"><strong>ROI 24M:</strong> +${scenario.roiPct.toFixed(1)}% · <strong>Max DD:</strong> ${scenario.maxDdPct.toFixed(1)}%</span>
   `;
 
   renderEquityAndHeatmap(
@@ -231,7 +328,6 @@ function renderAuditSection(): void {
     state.lang
   );
 
-  // Sync active row highlight in comparison table
   document.querySelectorAll<HTMLTableRowElement>('#audit-tbody tr').forEach((tr) => {
     tr.classList.toggle('active-row', tr.dataset.engine === state.auditEngine);
   });
@@ -276,7 +372,7 @@ function syncCalculatorOutputs(): void {
   if (outUsdt) outUsdt.textContent = `≈ ${formatUsdt(state.fx.idrAmount, state.fx.idrRate)}`;
   if (outMyr) outMyr.textContent = `≈ ${formatMyrFromIdr(state.fx.idrAmount, state.fx.idrRate, state.fx.myrRate)}`;
 
-  // Also refresh USDT estimates inside pricing cards
+  // Refresh USDT estimates on pricing cards & checkout summary
   document.querySelectorAll<HTMLElement>('.js-tier-usdt').forEach((el) => {
     const idr = Number(el.dataset.priceIdr);
     if (Number.isFinite(idr)) {
@@ -284,16 +380,26 @@ function syncCalculatorOutputs(): void {
     }
   });
 
-  syncCheckoutCommand();
+  const checkoutTotalIdr = document.getElementById('checkout-summary-idr');
+  const checkoutTotalUsdt = document.getElementById('checkout-summary-usdt');
+  const usdtPayAmt = document.getElementById('usdt-exact-amount');
+  if (checkoutTotalIdr) checkoutTotalIdr.textContent = formatIdrExact(state.fx.idrAmount);
+  if (checkoutTotalUsdt) {
+    checkoutTotalUsdt.textContent = `≈ ${formatUsdt(state.fx.idrAmount, state.fx.idrRate)} · ${formatMyrFromIdr(state.fx.idrAmount, state.fx.idrRate, state.fx.myrRate)}`;
+  }
+  if (usdtPayAmt) usdtPayAmt.textContent = formatUsdt(state.fx.idrAmount, state.fx.idrRate);
+
+  syncCheckoutWhatsApp();
 }
 
-function syncCheckoutCommand(): void {
-  const cmd = buildConfirmationCommand();
-  document.querySelectorAll<HTMLElement>('.js-confirm-cmd').forEach((el) => {
-    el.textContent = cmd;
+function syncCheckoutWhatsApp(): void {
+  const msg = buildWhatsAppOrderTemplate();
+  const waHref = getWhatsAppUrl(msg);
+  document.querySelectorAll<HTMLElement>('.js-wa-template-preview').forEach((el) => {
+    el.textContent = msg;
   });
-  document.querySelectorAll<HTMLAnchorElement>('.js-tg-order-link').forEach((a) => {
-    a.href = getTelegramUrl(cmd);
+  document.querySelectorAll<HTMLAnchorElement>('.js-wa-order-link').forEach((a) => {
+    a.href = waHref;
   });
 }
 
@@ -319,7 +425,7 @@ function openSpecsDialog(engineId: EngineId): void {
       </div>`
       )
       .join('')}
-    <h2>${isId ? 'Catatan Kejujuran Audit' : 'Audit Candor Note'}</h2>
+    <h2>${isId ? 'Ringkasan Profil Strategi' : 'Strategy Summary'}</h2>
     <p>${isId ? eng.honestNoteId : eng.honestNoteEn}</p>
   `;
   dialog.showModal();
@@ -330,41 +436,35 @@ function openLegalDialog(): void {
   if (dialog) dialog.showModal();
 }
 
-function renderApp(): void {
-  if (destroyHeroCanvas) {
-    destroyHeroCanvas();
-    destroyHeroCanvas = null;
-  }
-
-  document.documentElement.lang = state.lang;
-  const d = I18N[state.lang];
-  const isId = state.lang === 'id';
-  const app = document.getElementById('app');
-  if (!app) return;
-
-  const mainEngineIds: EngineId[] = ['COMBO2', 'EHSS', 'EFM', 'EGB'];
-  const tgUrl = getTelegramUrl();
-
-  app.innerHTML = `
+function renderNavbar(d: (typeof I18N)['id'], waConsultUrl: string): string {
+  const isCheckout = state.route === 'checkout';
+  return `
     <header class="navbar">
       <div class="wrap nav-inner">
-        <a href="#top" class="brand" aria-label="Etherea Quant Suite Home">
+        <a href="/" class="brand js-nav-home" aria-label="Ethereaa Digital Service Home">
           ${SVG.logo}
           <span class="brand-text">
-            <span class="brand-name">ETHEREA</span>
-            <span class="brand-sub">QUANT SUITE</span>
+            <span class="brand-name">ETHEREAA</span>
+            <span class="brand-sub">DIGITAL SERVICE</span>
           </span>
         </a>
 
         <nav class="nav-links" aria-label="Primary navigation">
-          <a href="#why">${d.nav.why}</a>
-          <a href="#engines">${d.nav.engines}</a>
-          <a href="#fitur">${d.nav.features}</a>
-          <a href="#bukti">${d.nav.audit}</a>
-          <a href="#harga">${d.nav.pricing}</a>
-          <a href="#kalkulator">${d.nav.calculator}</a>
-          <a href="#pembayaran">${d.nav.payment}</a>
-          <a href="#faq">${d.nav.faq}</a>
+          ${
+            isCheckout
+              ? `<a href="/" class="js-nav-home">${d.nav.backHome}</a>
+                 <a href="/#engines" class="js-nav-anchor" data-hash="#engines">${d.nav.engines}</a>
+                 <a href="/#bukti" class="js-nav-anchor" data-hash="#bukti">${d.nav.audit}</a>
+                 <a href="/#faq" class="js-nav-anchor" data-hash="#faq">${d.nav.faq}</a>`
+              : `<a href="#why">${d.nav.why}</a>
+                 <a href="#engines">${d.nav.engines}</a>
+                 <a href="#fitur">${d.nav.features}</a>
+                 <a href="#bukti">${d.nav.audit}</a>
+                 <a href="#harga">${d.nav.pricing}</a>
+                 <a href="#kalkulator">${d.nav.calculator}</a>
+                 <a href="/checkout" class="js-go-checkout">${d.nav.checkout}</a>
+                 <a href="#faq">${d.nav.faq}</a>`
+          }
         </nav>
 
         <div class="nav-actions">
@@ -372,8 +472,8 @@ function renderApp(): void {
             <button type="button" class="lang-btn" data-lang="id" aria-pressed="${state.lang === 'id'}">ID</button>
             <button type="button" class="lang-btn" data-lang="en" aria-pressed="${state.lang === 'en'}">EN</button>
           </div>
-          <a href="${tgUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-info btn-sm nav-cta-desktop">
-            ${SVG.send} <span>${d.nav.cta}</span>
+          <a href="${waConsultUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm nav-cta-desktop">
+            ${SVG.whatsapp} <span>${d.nav.cta}</span>
           </a>
           <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="${state.mobileMenuOpen}" aria-controls="mobile-drawer" aria-label="${d.nav.menuLabel}">
             ${SVG.menu}
@@ -382,18 +482,32 @@ function renderApp(): void {
       </div>
 
       <nav id="mobile-drawer" class="mobile-drawer ${state.mobileMenuOpen ? 'open' : ''}" aria-label="Mobile navigation">
-        <a href="#why">${d.nav.why}</a>
-        <a href="#engines">${d.nav.engines}</a>
-        <a href="#fitur">${d.nav.features}</a>
-        <a href="#bukti">${d.nav.audit}</a>
-        <a href="#harga">${d.nav.pricing}</a>
-        <a href="#kalkulator">${d.nav.calculator}</a>
-        <a href="#pembayaran">${d.nav.payment}</a>
-        <a href="#faq">${d.nav.faq}</a>
-        <a href="${tgUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-info btn-sm" style="margin-top:8px;">${SVG.send} ${d.nav.cta}</a>
+        ${
+          isCheckout
+            ? `<a href="/" class="js-nav-home">${d.nav.backHome}</a>
+               <a href="/#engines" class="js-nav-anchor" data-hash="#engines">${d.nav.engines}</a>
+               <a href="/#bukti" class="js-nav-anchor" data-hash="#bukti">${d.nav.audit}</a>
+               <a href="/#faq" class="js-nav-anchor" data-hash="#faq">${d.nav.faq}</a>`
+            : `<a href="#why">${d.nav.why}</a>
+               <a href="#engines">${d.nav.engines}</a>
+               <a href="#fitur">${d.nav.features}</a>
+               <a href="#bukti">${d.nav.audit}</a>
+               <a href="#harga">${d.nav.pricing}</a>
+               <a href="#kalkulator">${d.nav.calculator}</a>
+               <a href="/checkout" class="js-go-checkout">${d.nav.checkout}</a>
+               <a href="#faq">${d.nav.faq}</a>`
+        }
+        <a href="${waConsultUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm" style="margin-top:8px;">${SVG.whatsapp} ${d.nav.cta}</a>
       </nav>
     </header>
+  `;
+}
 
+function renderHomeView(d: (typeof I18N)['id'], waConsultUrl: string): string {
+  const isId = state.lang === 'id';
+  const mainEngineIds: EngineId[] = ['COMBO2', 'EHSS', 'EFM', 'EGB'];
+
+  return `
     <main id="main-content">
       <!-- S01 HERO -->
       <section class="hero" id="top">
@@ -405,8 +519,8 @@ function renderApp(): void {
           <p class="hero-sub">${d.hero.subtitle}</p>
 
           <div class="hero-cta-row">
-            <a href="#bukti" class="btn btn-primary">${d.hero.ctaPrimary}</a>
-            <a href="#harga" class="btn btn-bullion">${d.hero.ctaSecondary}</a>
+            <a href="/checkout" class="btn btn-primary js-go-checkout">${d.hero.ctaPrimary}</a>
+            <a href="#bukti" class="btn btn-bullion">${d.hero.ctaSecondary}</a>
           </div>
 
           <div class="trust-strip">
@@ -460,7 +574,7 @@ function renderApp(): void {
         </div>
       </section>
 
-      <!-- S03 3-ENGINE EXPLORER (EHSS · EFM · EGB · COMBO 2) -->
+      <!-- S03 3-ENGINE EXPLORER -->
       <section class="band band-alt" id="engines">
         <div class="wrap">
           <div class="section-head">
@@ -469,7 +583,7 @@ function renderApp(): void {
             <p>${d.engines.subtitle}</p>
           </div>
 
-          <div class="tablist-scroll centered" role="tablist" id="engine-tablist" aria-label="Etherea EA Engines">
+          <div class="tablist-scroll centered" role="tablist" id="engine-tablist" aria-label="Ethereaa EA Engines">
             ${mainEngineIds
               .map((id) => {
                 const e = ENGINES[id];
@@ -486,7 +600,7 @@ function renderApp(): void {
         </div>
       </section>
 
-      <!-- S03B ENGINEERING FEATURES -->
+      <!-- S03B FEATURES -->
       <section class="band" id="fitur">
         <div class="wrap">
           <div class="section-head">
@@ -532,7 +646,7 @@ function renderApp(): void {
         </div>
       </section>
 
-      <!-- S05 VERIFIED PERFORMANCE & INTERACTIVE AUDIT LAB -->
+      <!-- S05 TRANSPARENT AUDIT LAB -->
       <section class="band" id="bukti">
         <div class="wrap">
           <div class="section-head">
@@ -643,9 +757,8 @@ function renderApp(): void {
                 </ul>
                 <button
                   type="button"
-                  class="btn ${selected ? 'btn-primary' : tier.featured ? 'btn-bullion' : 'btn-outline'} btn-full js-select-tier"
+                  class="btn ${selected ? 'btn-primary' : tier.featured ? 'btn-bullion' : 'btn-outline'} btn-full js-order-tier"
                   data-tier-id="${tier.id}"
-                  aria-pressed="${selected}"
                 >
                   ${selected ? d.pricing.selectedBtn : d.pricing.selectBtn}
                 </button>
@@ -701,85 +814,30 @@ function renderApp(): void {
 
             <div class="calc-footer">
               <p class="calc-note">${d.calc.note}</p>
-              <a href="#pembayaran" class="btn btn-primary btn-sm">${d.calc.goToPay}</a>
+              <a href="/checkout" class="btn btn-primary btn-sm js-go-checkout">${d.calc.goToPay}</a>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- S08 PAYMENT METHODS -->
+      <!-- S08 DEDICATED CHECKOUT GATE (QRIS & USDT LIVE ONLY ON /checkout) -->
       <section class="band band-alt" id="pembayaran">
         <div class="wrap">
-          <div class="section-head">
-            <span class="eyebrow">${d.payment.eyebrow}</span>
-            <h2>${d.payment.title}</h2>
-            <p>${d.payment.subtitle}</p>
-          </div>
-
-          <div class="pay-shell">
-            <div class="tablist-scroll centered" role="tablist" id="pay-tablist" aria-label="Payment Methods">
-              <button type="button" role="tab" class="tab-btn" id="pay-tab-qris" data-tab-id="qris" aria-selected="${state.paymentTab === 'qris'}" tabindex="${state.paymentTab === 'qris' ? '0' : '-1'}">
-                ${d.payment.tabQris}
-              </button>
-              <button type="button" role="tab" class="tab-btn" id="pay-tab-usdt" data-tab-id="usdt" aria-selected="${state.paymentTab === 'usdt'}" tabindex="${state.paymentTab === 'usdt' ? '0' : '-1'}">
-                ${d.payment.tabUsdt}
-              </button>
+          <div class="checkout-gate-card">
+            <span class="eyebrow">${d.checkoutGate.eyebrow}</span>
+            <h2 style="margin:0 0 12px;font-size:clamp(1.5rem,3vw,2.1rem);">${d.checkoutGate.title}</h2>
+            <p style="margin:0 auto;max-width:620px;color:var(--color-text-muted);">${d.checkoutGate.subtitle}</p>
+            <div class="checkout-gate-pills">
+              <span>${SVG.check} ${d.checkoutGate.qrisPill}</span>
+              <span>${SVG.check} ${d.checkoutGate.usdtPill}</span>
+              <span>${SVG.check} ${d.checkoutGate.waPill}</span>
             </div>
-
-            <div role="tabpanel" id="panel-qris" aria-labelledby="pay-tab-qris" ${state.paymentTab !== 'qris' ? 'hidden' : ''}>
-              <div class="pay-panel-inner qris">
-                <div class="pay-head">
-                  <h3>${SITE_CONFIG.qrisMerchantName}</h3>
-                  <span class="pay-subpill">NMID: ${SITE_CONFIG.qrisNmid}</span>
-                </div>
-                <div class="warn-box">
-                  <strong>${d.payment.qrisWarningTitle}</strong>
-                  ${d.payment.qrisWarningBody}
-                </div>
-                <div class="qris-card">
-                  <div class="qris-img-frame">
-                    <img
-                      src="${SITE_CONFIG.qrisImagePath}"
-                      alt="QRIS ${SITE_CONFIG.qrisMerchantName} NMID ${SITE_CONFIG.qrisNmid}"
-                      class="qris-img"
-                      loading="lazy"
-                    />
-                  </div>
-                  <p>${d.payment.qrisScanHint}</p>
-                  <div class="qris-download-row">
-                    <a href="${SITE_CONFIG.qrisImagePath}" download="QRIS-Ethereaa-Digital-Service.jpg" class="btn btn-outline btn-sm">
-                      ${d.payment.qrisDownloadBtn}
-                    </a>
-                  </div>
-                  <p style="font-size:0.75rem;">${d.payment.qrisNote}</p>
-                </div>
-                ${renderCheckoutCommandBlock(d)}
-              </div>
-            </div>
-
-            <div role="tabpanel" id="panel-usdt" aria-labelledby="pay-tab-usdt" ${state.paymentTab !== 'usdt' ? 'hidden' : ''}>
-              <div class="pay-panel-inner usdt">
-                <div class="pay-head">
-                  <h3>${SITE_CONFIG.qrisMerchantName}</h3>
-                  <span class="pay-subpill">${d.payment.usdtNetwork}</span>
-                </div>
-                <div class="wallet-box">
-                  <code class="wallet-addr" id="usdt-wallet-addr">${SITE_CONFIG.usdtBep20Address}</code>
-                  <button type="button" class="btn btn-primary btn-sm" id="btn-copy-wallet">${d.payment.usdtCopy}</button>
-                </div>
-                <div class="warn-box">
-                  <strong>${d.payment.usdtWarningTitle}</strong>
-                  ${d.payment.usdtWarningBody}
-                </div>
-                <p style="text-align:center;font-size:0.8rem;color:var(--color-accent);margin:0 0 16px;">${d.payment.usdtParity}</p>
-                ${renderCheckoutCommandBlock(d)}
-              </div>
-            </div>
+            <a href="/checkout" class="btn btn-bullion js-go-checkout">${d.checkoutGate.btn}</a>
           </div>
         </div>
       </section>
 
-      <!-- S09 CONTACT DESK -->
+      <!-- S09 CONTACT DESK (WHATSAPP) -->
       <section class="band" id="kontak">
         <div class="wrap">
           <div class="section-head">
@@ -788,10 +846,10 @@ function renderApp(): void {
             <p>${d.contact.subtitle}</p>
           </div>
           <div class="contact-card">
-            <div class="contact-avatar">${SVG.send}</div>
-            <p class="contact-handle">@${SITE_CONFIG.telegramHandle}</p>
+            <div class="contact-avatar" style="background:var(--tint-accent);border-color:var(--color-border-accent);color:var(--color-accent);">${SVG.whatsapp}</div>
+            <p class="contact-handle">${SITE_CONFIG.whatsappDisplay}</p>
             <p class="contact-role">${d.contact.role}</p>
-            <a href="${tgUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-info btn-full">${SVG.send} ${d.contact.btn}</a>
+            <a href="${waConsultUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-full">${SVG.whatsapp} ${d.contact.btn}</a>
             <p class="contact-hours">${d.contact.hours}</p>
           </div>
         </div>
@@ -831,13 +889,183 @@ function renderApp(): void {
             <h2>${d.finalCta.title}</h2>
             <p>${d.finalCta.subtitle}</p>
             <div class="hero-cta-row" style="margin-bottom:0;">
-              <a href="${tgUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${SVG.send} ${d.finalCta.primary}</a>
-              <a href="#bukti" class="btn btn-outline">${d.finalCta.secondary}</a>
+              <a href="/checkout" class="btn btn-primary js-go-checkout">${d.finalCta.primary}</a>
+              <a href="${waConsultUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">${SVG.whatsapp} ${d.finalCta.secondary}</a>
             </div>
           </div>
         </div>
       </section>
     </main>
+  `;
+}
+
+function renderCheckoutView(d: (typeof I18N)['id']): string {
+  const isId = state.lang === 'id';
+  const waHref = getWhatsAppUrl(buildWhatsAppOrderTemplate());
+
+  return `
+    <main id="main-content" class="checkout-page">
+      <div class="wrap">
+        <div class="checkout-top-bar">
+          <a href="/" class="btn btn-outline btn-sm js-nav-home">${SVG.arrowLeft} ${d.nav.backHome}</a>
+          <div class="fx-status" style="margin-bottom:0;" role="status">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="fx-status-text">${d.calc.statusLoading}</span>
+          </div>
+        </div>
+
+        <div class="section-head" style="text-align:left;margin:0 0 var(--space-6);max-width:none;">
+          <span class="eyebrow">${d.checkout.eyebrow}</span>
+          <h1 style="margin:0 0 8px;font-size:clamp(1.65rem,3.4vw,2.35rem);">${d.checkout.title}</h1>
+          <p>${d.checkout.subtitle}</p>
+        </div>
+
+        <div class="checkout-layout">
+          <!-- LEFT COLUMN: TIER + BUYER DETAILS + WHATSAPP TEMPLATE -->
+          <div>
+            <section class="checkout-block">
+              <h2>${d.checkout.tierHeading}</h2>
+              <div class="tier-selector-grid">
+                ${LICENSE_TIERS.map((tier) => {
+                  const active = state.selectedTierId === tier.id;
+                  return `<button type="button" class="tier-option js-checkout-tier" data-tier-id="${tier.id}" aria-pressed="${active}">
+                    <span class="tier-opt-dur">${isId ? tier.durationId : tier.durationEn}</span>
+                    <span class="tier-opt-price">${isId ? tier.priceShortId : tier.priceShortEn}</span>
+                    <span class="tier-opt-usdt js-tier-usdt" data-price-idr="${tier.priceIdr}">≈ ${formatUsdt(tier.priceIdr, state.fx.idrRate)}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+
+              <div class="checkout-summary-strip">
+                <div>
+                  <div style="font-size:0.75rem;color:var(--color-text-muted);">${d.checkout.summaryTotal}</div>
+                  <strong id="checkout-summary-idr">${formatIdrExact(state.fx.idrAmount)}</strong>
+                </div>
+                <div class="mono" style="font-size:0.8rem;color:var(--color-accent);text-align:right;" id="checkout-summary-usdt">
+                  ≈ ${formatUsdt(state.fx.idrAmount, state.fx.idrRate)}
+                </div>
+              </div>
+            </section>
+
+            <section class="checkout-block">
+              <h2>${d.checkout.buyerHeading}</h2>
+              <div class="buyer-grid">
+                <div class="mt5-input-row" style="margin:0;">
+                  <label for="buyer-name-input">${d.checkout.nameLabel}</label>
+                  <input id="buyer-name-input" type="text" maxlength="40" placeholder="${d.checkout.namePlaceholder}" value="${state.buyerName}" />
+                </div>
+                <div class="mt5-input-row" style="margin:0;">
+                  <label for="checkout-mt5-input">${d.checkout.mt5IdLabel}</label>
+                  <input id="checkout-mt5-input" type="text" inputmode="numeric" maxlength="20" placeholder="${d.checkout.mt5IdPlaceholder}" value="${state.mt5AccountId}" />
+                </div>
+              </div>
+            </section>
+
+            <section class="checkout-block">
+              <div class="cmd-box-head" style="margin-bottom:12px;">
+                <h2 style="margin:0;">${d.checkout.templateHeading}</h2>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-copy-wa-template">${d.checkout.copyTemplate}</button>
+              </div>
+              <pre class="wa-template-pre js-wa-template-preview">${buildWhatsAppOrderTemplate()}</pre>
+              <h3 style="margin:18px 0 8px;font-size:0.86rem;">${d.checkout.stepsTitle}</h3>
+              <ol class="pay-steps">
+                ${d.checkout.steps.map((st) => `<li>${st}</li>`).join('')}
+              </ol>
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-full js-wa-order-link">
+                ${SVG.whatsapp} ${d.checkout.confirmWaBtn}
+              </a>
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN: PAYMENT RAIL TABS (QRIS & USDT BEP20) -->
+          <div>
+            <section class="checkout-block" style="margin-bottom:0;">
+              <h2>${d.checkout.methodHeading}</h2>
+
+              <div class="tablist-scroll centered" role="tablist" id="pay-tablist" aria-label="Payment Methods">
+                <button type="button" role="tab" class="tab-btn" id="pay-tab-qris" data-tab-id="qris" aria-selected="${state.paymentTab === 'qris'}" tabindex="${state.paymentTab === 'qris' ? '0' : '-1'}">
+                  ${d.checkout.tabQris}
+                </button>
+                <button type="button" role="tab" class="tab-btn" id="pay-tab-usdt" data-tab-id="usdt" aria-selected="${state.paymentTab === 'usdt'}" tabindex="${state.paymentTab === 'usdt' ? '0' : '-1'}">
+                  ${d.checkout.tabUsdt}
+                </button>
+              </div>
+
+              <div role="tabpanel" id="panel-qris" aria-labelledby="pay-tab-qris" ${state.paymentTab !== 'qris' ? 'hidden' : ''}>
+                <div class="pay-panel-inner qris">
+                  <div class="pay-head">
+                    <h3>${SITE_CONFIG.qrisMerchantName}</h3>
+                    <span class="pay-subpill">NMID: ${SITE_CONFIG.qrisNmid}</span>
+                  </div>
+                  <div class="warn-box">
+                    <strong>${d.checkout.qrisWarningTitle}</strong>
+                    ${d.checkout.qrisWarningBody}
+                  </div>
+                  <div class="qris-card">
+                    <div class="qris-img-frame">
+                      <img
+                        src="${SITE_CONFIG.qrisImagePath}"
+                        alt="QRIS ${SITE_CONFIG.qrisMerchantName} NMID ${SITE_CONFIG.qrisNmid}"
+                        class="qris-img"
+                      />
+                    </div>
+                    <p>${d.checkout.qrisScanHint}</p>
+                    <div class="qris-download-row">
+                      <a href="${SITE_CONFIG.qrisImagePath}" download="QRIS-Ethereaa-Digital-Service.jpg" class="btn btn-outline btn-sm">
+                        ${d.checkout.qrisDownloadBtn}
+                      </a>
+                    </div>
+                    <p style="font-size:0.75rem;">${d.checkout.qrisNote}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" id="panel-usdt" aria-labelledby="pay-tab-usdt" ${state.paymentTab !== 'usdt' ? 'hidden' : ''}>
+                <div class="pay-panel-inner usdt">
+                  <div class="pay-head">
+                    <h3>${SITE_CONFIG.qrisMerchantName}</h3>
+                    <span class="pay-subpill">${d.checkout.usdtNetwork}</span>
+                  </div>
+                  <div class="checkout-summary-strip" style="margin:0 0 16px;">
+                    <span style="font-size:0.8rem;color:var(--color-text-muted);">${d.checkout.usdtExactLabel}</span>
+                    <strong id="usdt-exact-amount" style="color:var(--color-accent);">${formatUsdt(state.fx.idrAmount, state.fx.idrRate)}</strong>
+                  </div>
+                  <div class="wallet-box">
+                    <code class="wallet-addr" id="usdt-wallet-addr">${SITE_CONFIG.usdtBep20Address}</code>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-copy-wallet">${d.checkout.usdtCopy}</button>
+                  </div>
+                  <div class="warn-box">
+                    <strong>${d.checkout.usdtWarningTitle}</strong>
+                    ${d.checkout.usdtWarningBody}
+                  </div>
+                  <p style="text-align:center;font-size:0.8rem;color:var(--color-accent);margin:0;">${d.checkout.usdtParity}</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+function renderApp(): void {
+  if (destroyHeroCanvas) {
+    destroyHeroCanvas();
+    destroyHeroCanvas = null;
+  }
+
+  document.documentElement.lang = state.lang;
+  const d = I18N[state.lang];
+  const isId = state.lang === 'id';
+  const app = document.getElementById('app');
+  if (!app) return;
+
+  const waConsultUrl = getWhatsAppUrl(d.contact.consultMsg);
+
+  app.innerHTML = `
+    ${renderNavbar(d, waConsultUrl)}
+    ${state.route === 'checkout' ? renderCheckoutView(d) : renderHomeView(d, waConsultUrl)}
 
     <footer class="site-footer" id="footer">
       <div class="wrap">
@@ -845,14 +1073,14 @@ function renderApp(): void {
           <div class="brand">
             ${SVG.logo}
             <span class="brand-text">
-              <span class="brand-name">ETHEREA QUANT SUITE</span>
+              <span class="brand-name">ETHEREAA DIGITAL SERVICE</span>
               <span class="brand-sub">${d.footer.tagline}</span>
             </span>
           </div>
           <div class="footer-links">
             <button type="button" class="link-btn" id="open-risk-modal">${d.footer.riskLink}</button>
             <button type="button" class="link-btn" id="open-privacy-modal">${d.footer.privacyLink}</button>
-            <a href="${tgUrl}" target="_blank" rel="noopener noreferrer" class="link-btn">@${SITE_CONFIG.telegramHandle}</a>
+            <a href="${waConsultUrl}" target="_blank" rel="noopener noreferrer" class="link-btn">WhatsApp ${SITE_CONFIG.whatsappDisplay}</a>
           </div>
         </div>
 
@@ -864,8 +1092,8 @@ function renderApp(): void {
       </div>
     </footer>
 
-    <a href="${tgUrl}" target="_blank" rel="noopener noreferrer" class="fab-contact" aria-label="${d.nav.cta}">
-      ${SVG.send}
+    <a href="${waConsultUrl}" target="_blank" rel="noopener noreferrer" class="fab-contact" aria-label="${d.nav.cta}">
+      ${SVG.whatsapp}
     </a>
 
     <!-- Native Modal Dialogs (Modern Web Guidance) -->
@@ -897,14 +1125,14 @@ function renderApp(): void {
         <h2>${isId ? 'Kebijakan Privasi & Pemroses Data' : 'Privacy Policy & External Processors'}</h2>
         <p>${
           isId
-            ? 'Situs ini adalah portal informasi statis dan tidak menyimpan akun login, cookie pelacak iklan, ataupun data kartu pembayaran. Layanan pihak ketiga yang diakses peramban hanya: (1) open.er-api.com untuk nilai tukar kurs USD/IDR/MYR publik, (2) Google Fonts untuk tipografi, dan (3) tautan eksternal menuju Telegram saat Anda memilih menghubungi desk resmi.'
-            : 'This site operates as a static informational portal and stores no user accounts, advertising cookies, or payment card data. External services accessed by your browser are strictly limited to: (1) open.er-api.com for public FX quotes, (2) Google Fonts for typography, and (3) external Telegram links when you explicitly click to contact our desk.'
+            ? 'Situs Ethereaa Digital Service beroperasi sebagai portal informasi dan pemesanan statis tanpa menyimpan akun login, cookie pelacak iklan, ataupun data kartu kredit. Layanan eksternal yang diakses peramban hanya: (1) open.er-api.com untuk kurs USD/IDR/MYR publik, (2) Google Fonts untuk tipografi, dan (3) tautan eksternal menuju WhatsApp resmi saat Anda mengonfirmasi pesanan.'
+            : 'Ethereaa Digital Service operates as a static informational and ordering portal storing no user logins, ad-tracking cookies, or credit card details. External services accessed by your browser are limited to: (1) open.er-api.com for public FX quotes, (2) Google Fonts for typography, and (3) external WhatsApp links when you confirm your order.'
         }</p>
         <h2>${isId ? 'Ketentuan Lisensi Perangkat Lunak' : 'Software License Terms'}</h2>
         <p>${
           isId
-            ? 'Lisensi terikat per nomor akun MetaTrader 5 sesuai paket yang dipilih. File perangkat lunak (.ex5) dan preset (.set) tidak diperkenankan untuk diperjualbelikan ulang atau didistribusikan tanpa izin tertulis.'
-            : 'Licenses bind to specific MetaTrader 5 account numbers per your chosen tier. Compiled binaries (.ex5) and audited preset files (.set) may not be redistributed or resold without written authorization.'
+            ? 'Lisensi terikat per nomor akun MetaTrader 5 sesuai durasi paket pilihan. File perangkat lunak (.ex5) dan preset (.set) tidak diperkenankan untuk diperjualbelikan ulang atau didistribusikan tanpa izin tertulis dari Ethereaa Digital Service.'
+            : 'Licenses bind to specific MetaTrader 5 account numbers per your chosen tier. Compiled binaries (.ex5) and preset files (.set) may not be redistributed or resold without written authorization from Ethereaa Digital Service.'
         }</p>
       </div>
       <div class="dialog-foot">
@@ -916,35 +1144,13 @@ function renderApp(): void {
   `;
 
   bindEvents();
-  renderEnginePanel();
-  renderAuditSection();
+  if (state.route === 'home') {
+    renderEnginePanel();
+    renderAuditSection();
+    const canvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
+    if (canvas) destroyHeroCanvas = initHeroCanvas(canvas);
+  }
   syncCalculatorOutputs();
-
-  const canvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
-  if (canvas) destroyHeroCanvas = initHeroCanvas(canvas);
-}
-
-function renderCheckoutCommandBlock(d: (typeof I18N)['id']): string {
-  return `
-    <div class="mt5-input-row">
-      <label>${d.payment.mt5IdLabel}</label>
-      <input type="text" class="js-mt5-input" inputmode="numeric" maxlength="20" placeholder="${d.payment.mt5IdPlaceholder}" value="${state.mt5AccountId}" aria-label="${d.payment.mt5IdLabel}" />
-    </div>
-    <div class="cmd-box">
-      <div class="cmd-box-head">
-        <span>${d.payment.formatTitle}</span>
-        <button type="button" class="btn btn-outline btn-sm js-copy-cmd">${d.payment.copyCmd}</button>
-      </div>
-      <code class="cmd-code js-confirm-cmd">${buildConfirmationCommand()}</code>
-    </div>
-    <h4 style="margin:0 0 8px;font-size:0.85rem;">${d.payment.stepsTitle}</h4>
-    <ol class="pay-steps">
-      ${d.payment.steps.map((st) => `<li>${st}</li>`).join('')}
-    </ol>
-    <a href="${getTelegramUrl(buildConfirmationCommand())}" target="_blank" rel="noopener noreferrer" class="btn btn-info btn-full js-tg-order-link">
-      ${SVG.send} ${d.payment.confirmBtn}
-    </a>
-  `;
 }
 
 function bindEvents(): void {
@@ -958,6 +1164,29 @@ function bindEvents(): void {
         state.lang = next;
         renderApp();
       }
+    });
+  });
+
+  // SPA navigation links
+  document.querySelectorAll<HTMLAnchorElement>('.js-go-checkout').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigateTo('checkout');
+    });
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>('.js-nav-home').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigateTo('home');
+    });
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>('.js-nav-anchor').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const hash = a.dataset.hash || '';
+      navigateTo('home', { hash });
     });
   });
 
@@ -977,7 +1206,7 @@ function bindEvents(): void {
     });
   });
 
-  // Engine Explorer Tabs
+  // Engine Explorer Tabs (home)
   const engTablist = document.getElementById('engine-tablist');
   if (engTablist) {
     const selectEng = (id: string) => {
@@ -998,7 +1227,7 @@ function bindEvents(): void {
     wireTablistKeyboard(engTablist, selectEng);
   }
 
-  // Audit Lab controls
+  // Audit Lab controls (home)
   document.querySelectorAll<HTMLButtonElement>('.js-audit-engine').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.engine as EngineId | undefined;
@@ -1035,11 +1264,10 @@ function bindEvents(): void {
     });
   });
 
-  // Export verified audit JSON
   document.getElementById('btn-export-audit')?.addEventListener('click', (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
     const payload = {
-      suite: 'Etherea Quant Suite',
+      brand: SITE_CONFIG.brandName,
       commissionModel: '$7.00/lot ($0.07 per 0.01 lot Exness Raw Spread)',
       liveVpsTelemetry: LIVE_VPS_TELEMETRY,
       engines: ENGINES,
@@ -1048,7 +1276,7 @@ function bindEvents(): void {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'etherea-quant-verified-audit.json';
+    a.download = 'ethereaa-digital-service-audit.json';
     a.click();
     URL.revokeObjectURL(url);
     btn.textContent = d.audit.exportDone;
@@ -1057,21 +1285,15 @@ function bindEvents(): void {
     }, 2000);
   });
 
-  // Pricing selection → auto-sync calculator & checkout command
-  document.querySelectorAll<HTMLButtonElement>('.js-select-tier').forEach((btn) => {
+  // Pricing order CTA on home -> navigates straight to /checkout with tier selected
+  document.querySelectorAll<HTMLButtonElement>('.js-order-tier').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tid = btn.dataset.tierId;
-      if (!tid) return;
-      const tier = LICENSE_TIERS.find((t) => t.id === tid);
-      if (!tier) return;
-      state.selectedTierId = tier.id;
-      state.fx.idrAmount = tier.priceIdr;
-      renderApp();
-      document.getElementById('kalkulator')?.scrollIntoView({ behavior: 'smooth' });
+      if (tid) navigateTo('checkout', { tierId: tid });
     });
   });
 
-  // Calculator live inputs
+  // Home Calculator live inputs
   const idrAmountInput = document.getElementById('calc-idr-amount') as HTMLInputElement | null;
   const idrRateInput = document.getElementById('calc-idr-rate') as HTMLInputElement | null;
   const myrRateInput = document.getElementById('calc-myr-rate') as HTMLInputElement | null;
@@ -1091,7 +1313,39 @@ function bindEvents(): void {
     syncCalculatorOutputs();
   });
 
-  // Payment method tabs
+  // Checkout page tier selector
+  document.querySelectorAll<HTMLButtonElement>('.js-checkout-tier').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tid = btn.dataset.tierId;
+      const found = LICENSE_TIERS.find((t) => t.id === tid);
+      if (!found) return;
+      state.selectedTierId = found.id;
+      state.fx.idrAmount = found.priceIdr;
+      document.querySelectorAll<HTMLButtonElement>('.js-checkout-tier').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.tierId === found.id));
+      });
+      window.history.replaceState(
+        { route: 'checkout' },
+        '',
+        `/checkout?tier=${encodeURIComponent(state.selectedTierId)}&method=${state.paymentTab}`
+      );
+      syncCalculatorOutputs();
+    });
+  });
+
+  // Checkout buyer inputs
+  const nameInp = document.getElementById('buyer-name-input') as HTMLInputElement | null;
+  const mt5Inp = document.getElementById('checkout-mt5-input') as HTMLInputElement | null;
+  nameInp?.addEventListener('input', () => {
+    state.buyerName = nameInp.value.slice(0, 40);
+    syncCheckoutWhatsApp();
+  });
+  mt5Inp?.addEventListener('input', () => {
+    state.mt5AccountId = mt5Inp.value.replace(/[^0-9A-Za-z_-]/g, '');
+    syncCheckoutWhatsApp();
+  });
+
+  // Payment method tabs on /checkout
   const payTablist = document.getElementById('pay-tablist');
   if (payTablist) {
     const selectPay = (id: string) => {
@@ -1105,7 +1359,12 @@ function bindEvents(): void {
       const pUsdt = document.getElementById('panel-usdt');
       if (pQris) pQris.hidden = state.paymentTab !== 'qris';
       if (pUsdt) pUsdt.hidden = state.paymentTab !== 'usdt';
-      syncCheckoutCommand();
+      window.history.replaceState(
+        { route: 'checkout' },
+        '',
+        `/checkout?tier=${encodeURIComponent(state.selectedTierId)}&method=${state.paymentTab}`
+      );
+      syncCheckoutWhatsApp();
     };
     payTablist.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((t) => {
       t.addEventListener('click', () => {
@@ -1118,32 +1377,21 @@ function bindEvents(): void {
   // Copy USDT wallet
   document.getElementById('btn-copy-wallet')?.addEventListener('click', (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
-    btn.textContent = d.payment.usdtCopied;
+    btn.textContent = d.checkout.usdtCopied;
     void copyText(SITE_CONFIG.usdtBep20Address);
     window.setTimeout(() => {
-      btn.textContent = d.payment.usdtCopy;
+      btn.textContent = d.checkout.usdtCopy;
     }, 2000);
   });
 
-  // Sync MT5 account input & copy confirmation command
-  document.querySelectorAll<HTMLInputElement>('.js-mt5-input').forEach((inp) => {
-    inp.addEventListener('input', () => {
-      state.mt5AccountId = inp.value.replace(/[^0-9A-Za-z_-]/g, '');
-      document.querySelectorAll<HTMLInputElement>('.js-mt5-input').forEach((other) => {
-        if (other !== inp) other.value = state.mt5AccountId;
-      });
-      syncCheckoutCommand();
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('.js-copy-cmd').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      btn.textContent = d.payment.copiedCmd;
-      void copyText(buildConfirmationCommand());
-      window.setTimeout(() => {
-        btn.textContent = d.payment.copyCmd;
-      }, 2000);
-    });
+  // Copy WhatsApp message template
+  document.getElementById('btn-copy-wa-template')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    btn.textContent = d.checkout.copiedTemplate;
+    void copyText(buildWhatsAppOrderTemplate());
+    window.setTimeout(() => {
+      btn.textContent = d.checkout.copyTemplate;
+    }, 2000);
   });
 
   // FAQ Accordions
@@ -1157,11 +1405,10 @@ function bindEvents(): void {
     });
   });
 
-  // Legal & Risk Modal buttons
+  // Legal & Risk Modal
   document.getElementById('open-risk-modal')?.addEventListener('click', openLegalDialog);
   document.getElementById('open-privacy-modal')?.addEventListener('click', openLegalDialog);
 
-  // Fallback click-outside dismiss for browsers lacking native dialog[closedby="any"]
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     const outside = (e: PointerEvent, dlg: HTMLDialogElement) => {
       const r = dlg.getBoundingClientRect();
@@ -1178,6 +1425,20 @@ function bindEvents(): void {
     });
   }
 }
+
+window.addEventListener('popstate', () => {
+  const parsed = parseRouteFromLocation();
+  state.route = parsed.route;
+  if (parsed.tier) {
+    const t = LICENSE_TIERS.find((x) => x.id === parsed.tier);
+    if (t) {
+      state.selectedTierId = t.id;
+      state.fx.idrAmount = t.priceIdr;
+    }
+  }
+  if (parsed.method) state.paymentTab = parsed.method;
+  renderApp();
+});
 
 async function bootstrap(): Promise<void> {
   renderApp();

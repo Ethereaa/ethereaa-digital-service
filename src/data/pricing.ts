@@ -16,10 +16,12 @@ export interface LicenseTier {
 }
 
 export const SITE_CONFIG = {
-  telegramHandle: import.meta.env.VITE_TELEGRAM_HANDLE || 'EthereaaVision',
+  brandName: 'Ethereaa Digital Service',
+  whatsappNumber: import.meta.env.VITE_WHATSAPP_NUMBER || '6285187034541',
+  whatsappDisplay: import.meta.env.VITE_WHATSAPP_DISPLAY || '+62 851-8703-4541',
   qrisMerchantName: import.meta.env.VITE_QRIS_MERCHANT_NAME || 'Ethereaa Digital Service',
   qrisNmid: import.meta.env.VITE_QRIS_NMID || 'ID1026639950157',
-  qrisImagePath: './qris-etherea.jpg',
+  qrisImagePath: '/qris-etherea.jpg',
   usdtBep20Address:
     import.meta.env.VITE_USDT_BEP20_ADDRESS || '0x3c4e7acd305ade7d12aa998fee2707c952812399',
   fxApiUrl: import.meta.env.VITE_FX_API_URL || 'https://open.er-api.com/v6/latest/USD',
@@ -27,8 +29,9 @@ export const SITE_CONFIG = {
   fallbackMyrRate: 4.45,
 } as const;
 
-export function getTelegramUrl(prefillText?: string): string {
-  const base = `https://t.me/${SITE_CONFIG.telegramHandle}`;
+export function getWhatsAppUrl(prefillText?: string): string {
+  const cleanNum = SITE_CONFIG.whatsappNumber.replace(/[^0-9]/g, '');
+  const base = `https://wa.me/${cleanNum}`;
   if (!prefillText) return base;
   return `${base}?text=${encodeURIComponent(prefillText)}`;
 }
@@ -42,19 +45,19 @@ export const LICENSE_TIERS: readonly LicenseTier[] = [
     priceIdr: 199000,
     priceShortId: 'Rp 199rb',
     priceShortEn: 'Rp 199K',
-    subLabelId: 'Uji coba live 7 hari penuh',
-    subLabelEn: '7-day live evaluation',
+    subLabelId: 'Uji coba penuh 7 hari',
+    subLabelEn: '7-day full evaluation',
     featuresId: [
       '1 Akun MT5 (Real / Demo)',
       'Akses penuh EHSS + EFM + EGB',
       'Preset 1-Klik COMBO 2 VPS',
-      'Panduan setup via Telegram',
+      'Pendampingan setup via WhatsApp',
     ],
     featuresEn: [
       '1 MT5 Account (Real / Demo)',
       'Full access: EHSS + EFM + EGB',
       '1-Click COMBO 2 VPS Preset',
-      'Guided Telegram onboarding',
+      'Guided WhatsApp onboarding',
     ],
   },
   {
@@ -65,19 +68,19 @@ export const LICENSE_TIERS: readonly LicenseTier[] = [
     priceIdr: 499000,
     priceShortId: 'Rp 499rb',
     priceShortEn: 'Rp 499K',
-    subLabelId: 'Fleksibel 30 hari',
-    subLabelEn: 'Flexible 30-day access',
+    subLabelId: 'Fleksibel 30 hari penuh',
+    subLabelEn: 'Flexible 30-day license',
     featuresId: [
       '1 Akun MT5 (Raw / Cent)',
-      'Semua 3 mesin + preset .set',
-      'MQL5 USD News Shield aktif',
-      'Support teknis Telegram',
+      'Semua 3 mesin + preset .set teruji',
+      'MQL5 USD News Shield aktif otomatis',
+      'Support teknis langsung via WhatsApp',
     ],
     featuresEn: [
       '1 MT5 Account (Raw / Cent)',
-      'All 3 engines + audited .set files',
+      'All 3 engines + audited .set presets',
       'Built-in MQL5 USD News Shield',
-      'Direct Telegram tech support',
+      'Direct WhatsApp tech support',
     ],
   },
   {
@@ -91,19 +94,19 @@ export const LICENSE_TIERS: readonly LicenseTier[] = [
     subLabelId: '≈ Rp 333rb / bulan · Hemat 33%',
     subLabelEn: '≈ Rp 333K / mo · Save 33%',
     featured: true,
-    badgeId: 'REKOMENDASI SUITE',
-    badgeEn: 'SUITE PICK',
+    badgeId: 'PALING DIMINATI',
+    badgeEn: 'MOST POPULAR',
     featuresId: [
       '1 Akun MT5 + gratis pindah akun 1×',
-      'EHSS + EFM + EGB + COMBO 2',
-      'Update minor & preset gratis',
-      'Audit VPS & prioritas support',
+      'EHSS + EFM + EGB + COMBO 2 Live Preset',
+      'Update rutin & optimalisasi preset gratis',
+      'Review setup VPS & prioritas WhatsApp',
     ],
     featuresEn: [
       '1 MT5 Account + 1 free account transfer',
-      'EHSS + EFM + EGB + COMBO 2',
-      'Free engine & preset updates',
-      'VPS setup review & priority desk',
+      'EHSS + EFM + EGB + COMBO 2 Live Preset',
+      'Free engine & preset refinements',
+      'VPS setup review & priority WhatsApp',
     ],
   },
   {
@@ -118,15 +121,15 @@ export const LICENSE_TIERS: readonly LicenseTier[] = [
     subLabelEn: '≈ Rp 167K / mo · Save 67%',
     featuresId: [
       'Hingga 2 Akun MT5 (Raw + Cent)',
-      'Akses penuh seluruh Etherea Suite',
-      'Update rilis & riset berkala',
-      'Prioritas konsultasi portofolio',
+      'Akses lengkap seluruh Ethereaa Suite',
+      'Update rilis & riset berkala sepanjang tahun',
+      'Konsultasi alokasi portofolio prioritas',
     ],
     featuresEn: [
       'Up to 2 MT5 Accounts (Raw + Cent)',
-      'Complete Etherea Quant Suite',
-      'All quarterly research updates',
-      'Priority portfolio consultation',
+      'Complete Ethereaa Algorithmic Suite',
+      'Year-round releases & research updates',
+      'Priority portfolio sizing guidance',
     ],
   },
   {
@@ -138,18 +141,18 @@ export const LICENSE_TIERS: readonly LicenseTier[] = [
     priceShortId: 'Rp 3.999rb',
     priceShortEn: 'Rp 3,999K',
     subLabelId: 'Bayar sekali · Akses permanen',
-    subLabelEn: 'One-time fee · Permanent license',
+    subLabelEn: 'One-time fee · Permanent access',
     featuresId: [
       'Hingga 3 Akun MT5 milik pribadi',
-      'EHSS + EFM + EGB + semua COMBO',
+      'EHSS + EFM + EGB + semua preset COMBO',
       'Pembaruan algoritma seumur hidup',
-      'Akses langsung desk & audit PDF',
+      'Akses prioritas VIP Desk & laporan PDF',
     ],
     featuresEn: [
       'Up to 3 personal MT5 accounts',
-      'EHSS + EFM + EGB + all COMBOs',
+      'EHSS + EFM + EGB + all COMBO presets',
       'Lifetime algorithm upgrades',
-      'Direct desk access & PDF audits',
+      'VIP WhatsApp Desk & audit PDF briefs',
     ],
   },
 ];
