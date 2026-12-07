@@ -77,12 +77,7 @@ let destroyHeroCanvas: (() => void) | null = null;
 
 // Clean bespoke inline SVGs (zero emojis as UI chrome)
 const SVG = {
-  logo: `<svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-    <rect width="64" height="64" rx="14" fill="#13171d" stroke="#262f3d" stroke-width="2"/>
-    <path d="M32 10L52 22V42L32 54L12 42V22L32 10Z" stroke="#10b981" stroke-width="3" fill="#0b0d10"/>
-    <path d="M18 37L26 29L33 34L46 21" stroke="#e0ae49" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="46" cy="21" r="3.5" fill="#10b981"/>
-  </svg>`,
+  logo: `<img src="/logo-ethereaa.png" alt="Logo Ethereaa Digital Service" class="brand-mark" width="38" height="38" />`,
   check: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
   bolt: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
   shield: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,

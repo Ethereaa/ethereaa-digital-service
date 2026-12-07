@@ -91,8 +91,12 @@ body {
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--color-border-bullion);
+  box-shadow: 0 2px 10px rgba(224, 174, 73, 0.22);
   display: block;
   flex-shrink: 0;
 }
