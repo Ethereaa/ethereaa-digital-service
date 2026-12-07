@@ -46,15 +46,21 @@ try:
         record("HOME-01", ov_desk and qris_on_home == 0 and ("ETHEREAA" in brand_txt) and ("DIGITAL SERVICE" in brand_txt) and wa_link_home >= 1,
                f"overflow_ok={ov_desk}, qris_on_home={qris_on_home}, wa_links={wa_link_home}")
 
-        # F01: 3-Engine Tabs + Specs Dialog
-        page.locator("#engines").scroll_into_view_if_needed()
-        page.get_by_role("tab", name="EHSS v6.21").click()
+        # F01: 3-Engine Identity Chips + Tabs + Specs Dialog + IP-SAFE Zero Leak Check
+        full_body_txt = page.locator("body").inner_text()
+        leaked = [tok for tok in ["Donchian", "0.236", "0.382", "0.786", "20250620", "20261204", "20250901", "Exness-MT5Real7", "Bollinger", "ATR Cap", "Wick", "Cooldown 25s", "EFM-04", "EFM-02", "EFM-06"] if tok in full_body_txt]
+        has_full_names = ("Ethereaa High-Speed Scalper" in full_body_txt) and ("Ethereaa Fibo Momentum" in full_body_txt) and ("Ethereaa Gold Breakthrough" in full_body_txt)
+        no_json_export = page.locator("#btn-export-audit").count() == 0
+        record("IP-SAFE", len(leaked) == 0 and has_full_names and no_json_export, f"leaked={leaked}, full_names={has_full_names}, no_json_btn={no_json_export}")
+
+        page.locator(".js-jump-engine[data-engine='EHSS']").click()
+        page.wait_for_timeout(150)
         ehss_txt = page.locator("#engine-panel-host").inner_text()
-        page.get_by_role("tab", name="EFM v1.10").click()
+        page.get_by_role("tab", name="EFM").click()
         efm_txt = page.locator("#engine-panel-host").inner_text()
-        page.get_by_role("tab", name="EGB H1+H4").click()
+        page.get_by_role("tab", name="EGB").click()
         egb_txt = page.locator("#engine-panel-host").inner_text()
-        page.get_by_role("tab", name="EGB H1+H4").press("ArrowRight")
+        page.get_by_role("tab", name="EGB").press("ArrowRight")
         combo_sel = page.get_by_role("tab", name="COMBO 2").get_attribute("aria-selected")
         record("F01-H1", ("+$674.70" in ehss_txt) and ("+$126.86" in efm_txt) and ("+$1,248.60" in egb_txt) and (combo_sel == "true"),
                f"EHSS/EFM/EGB verified & ArrowRight -> COMBO2={combo_sel}")
@@ -92,12 +98,12 @@ try:
 
         # Fill buyer details & inspect WhatsApp template
         page.locator("#buyer-name-input").fill("Budi")
-        page.locator("#checkout-mt5-input").fill("128998648")
+        page.locator("#checkout-mt5-input").fill("880123456")
         wa_preview = page.locator(".js-wa-template-preview").inner_text()
         wa_href = page.locator(".js-wa-order-link").get_attribute("href") or ""
         page.locator("#btn-copy-wa-template").click()
         copy_tpl_txt = page.locator("#btn-copy-wa-template").inner_text()
-        record("CHK-WA", ("wa.me/6285187034541" in wa_href) and ("Rp 1.999.000" in wa_preview) and ("Budi" in wa_preview) and ("128998648" in wa_preview) and ("✓" in copy_tpl_txt),
+        record("CHK-WA", ("wa.me/6285187034541" in wa_href) and ("Rp 1.999.000" in wa_preview) and ("Budi" in wa_preview) and ("880123456" in wa_preview) and ("✓" in copy_tpl_txt),
                f"WA template synced + wa.me/6285187034541 verified")
         page.screenshot(path=os.path.join(SHOT_DIR, "S07_checkout_qris.png"))
 

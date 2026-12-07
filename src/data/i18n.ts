@@ -203,7 +203,7 @@ export const I18N: Record<Lang, Dict> = {
       titleHighlight: 'Presisi',
       titleSuffix: ', Teruji 161,5 Juta Real Ticks.',
       subtitle:
-        'Satu ekosistem Expert Advisor MetaTrader 5 kelas institusi untuk XAUUSD — menggabungkan EHSS (M1 High-Speed Scalper), EFM (M15 Fibo Momentum), dan EGB (H1/H4 Trend Breakthrough). Seluruh performa telah diaudit pasca-komisi broker penuh dengan proteksi MQL5 USD News Shield otomatis.',
+        'Satu ekosistem Expert Advisor MetaTrader 5 kelas institusi untuk XAUUSD yang menyatukan tiga mesin proprietary — EHSS (Ethereaa High-Speed Scalper), EFM (Ethereaa Fibo Momentum), dan EGB (Ethereaa Gold Breakthrough) — dengan proteksi berita USD otomatis.',
       ctaPrimary: 'Mulai Order & Checkout',
       ctaSecondary: 'Lihat Data Audit Lab',
       trust: [
@@ -219,22 +219,22 @@ export const I18N: Record<Lang, Dict> = {
         { value: '18 / 24', label: 'Bulan Hijau (75%)' },
       ],
       liveBannerTitle: 'Status Live VPS Terverifikasi',
-      liveBannerMeta: 'COMBO 2 (EHSS v6.21 + EFM-04) · Exness-MT5Real7 · $200 → $216.38 (+8.19%) · News Shield Aktif',
+      liveBannerMeta: 'COMBO 2 (EHSS + EFM Dual-Engine) · Verified Live Real Account · $200 → $216.38 (+8.19%) · News Shield Aktif',
     },
     why: {
       eyebrow: 'KENAPA ETHEREAA DIGITAL SERVICE',
       title: 'Tiga Strategi Saling Menguatkan dalam Satu Ekosistem',
       subtitle:
-        'Daripada bergantung pada satu pola pasar atau robot martingale berisiko tinggi, Ethereaa Digital Service menghadirkan 3 mesin XAUUSD dengan karakter berbeda yang dirancang untuk pertumbuhan jangka panjang.',
+        'Daripada bergantung pada satu pola pasar atau robot martingale berisiko tinggi, Ethereaa Digital Service menyatukan tiga mesin XAUUSD proprietary dengan peran berbeda untuk pertumbuhan jangka panjang.',
       cardTitle: 'Standar Rekayasa Algoritmik untuk Trader Modern',
       points: [
         {
-          title: 'Sinergi Tiga Karakter Pasar XAUUSD (M1 · M15 · H1/H4)',
-          body: 'EHSS memanen ritme scalping cepat M1, EFM menangkap momentum retracement Fibonacci M15, dan EGB mengoptimalkan ekspansi tren besar H1/H4 dengan korelasi bulanan hampir nol.',
+          title: 'Sinergi 3 Mesin Emas: EHSS, EFM & EGB',
+          body: 'Ethereaa High-Speed Scalper (EHSS) memanen ritme scalping cepat, Ethereaa Fibo Momentum (EFM) menangkap momentum pullback terukur, dan Ethereaa Gold Breakthrough (EGB) menunggangi ekspansi tren makro.',
         },
         {
           title: 'Angka Net Bersih Pasca-Komisi $7,00/Lot',
-          body: 'Seluruh data performa yang Anda lihat sudah menghitung spread dan komisi Exness Raw Spread penuh pada 161,5 juta tick asli MT5 — realistis dan siap diuji ulang.',
+          body: 'Seluruh data performa yang Anda lihat sudah menghitung spread dan komisi akun Raw Spread penuh pada 161,5 juta tick asli MT5 — realistis dan terukur.',
         },
         {
           title: 'Strict Hard Stop-Loss & Zero Martingale',
@@ -242,20 +242,20 @@ export const I18N: Record<Lang, Dict> = {
         },
         {
           title: 'MQL5 Calendar USD News Shield Otomatis',
-          body: 'Tersinkronisasi langsung dengan kalender ekonomi server MT5 — otomatis menghentikan entry baru 30 menit sebelum & sesudah CPI, NFP, dan FOMC.',
+          body: 'Tersinkronisasi langsung dengan kalender ekonomi server MT5 — otomatis mengamankan eksekusi di sekitar rilis berita berdampak tinggi seperti CPI, NFP, dan FOMC.',
         },
         {
           title: 'Paket 1-Klik VPS + Pendampingan WhatsApp Langsung',
-          body: 'Tersedia file .ex5, preset .set teruji untuk modal $200 hingga $500+/Cent, serta panduan setup langsung bersama tim Ethereaa Digital Service via WhatsApp.',
+          body: 'Tersedia file .ex5 berlisensi, preset siap pakai untuk modal $200 hingga $500+/Cent, serta panduan setup langsung bersama tim Ethereaa Digital Service via WhatsApp.',
         },
       ],
     },
     engines: {
       eyebrow: 'EKOSISTEM 3 MESIN + PORTOFOLIO LIVE',
-      title: 'Eksplorasi EHSS, EFM, EGB & Sinergi COMBO 2',
+      title: 'Kenali EHSS, EFM, EGB & Sinergi COMBO 2',
       subtitle:
-        'Bandingkan karakter masing-masing mesin dan temukan kombinasi paling pas untuk ukuran akun serta gaya pertumbuhan Anda.',
-      openSpecs: 'Lihat Parameter Teknis',
+        'Setiap singkatan mewakili karakter strategi khusus di pasar emas. Pilih tab di bawah untuk membandingkan performa dan kesesuaian modalnya.',
+      openSpecs: 'Lihat Profil & Keunggulan',
       selectForCalc: 'Pesan Lisensi Sekarang',
       metrics: {
         net: 'Net 24M (Post-$7/lot)',
@@ -269,31 +269,31 @@ export const I18N: Record<Lang, Dict> = {
     features: {
       eyebrow: 'ARSITEKTUR PROTEKSI',
       title: 'Enam Lapisan Pengaman Bawaan di Kode MQL5',
-      subtitle: 'Dirancang sejak awal khusus untuk karakter likuiditas dan volatilitas XAUUSD.',
+      subtitle: 'Dirancang khusus untuk karakter likuiditas dan volatilitas XAUUSD.',
       items: [
         {
           title: 'MQL5 Calendar USD News Shield',
-          body: 'Membaca jadwal CPI, NFP, dan FOMC langsung dari server MT5 — menonaktifkan entry baru ±30 menit sekitar berita besar dan otomatis membersihkan pending order.',
+          body: 'Terhubung langsung ke kalender ekonomi MT5 untuk menonaktifkan entry baru secara otomatis di sekitar rilis berita berdampak tinggi USD (CPI, NFP, FOMC).',
         },
         {
-          title: 'Single-Shot & Mikro Lot Terkendali',
-          body: 'EHSS dan EGB mengeksekusi 100% single-shot 0.01 lot. EFM membatasi 2 layer limit Fibonacci presisi dengan satu Unified SL terukur di 0.786.',
+          title: 'Eksposur Lot Terukur & Hard SL',
+          body: 'EHSS dan EGB mengeksekusi single-shot mikro lot dengan Hard Stop-Loss. EFM membatasi eksposur pullback terukur yang seluruhnya terlindungi Unified Hard SL.',
         },
         {
           title: 'Simulasi Cold-Start Teruji',
           body: 'Setiap profil diverifikasi pada seluruh tanggal mulai historis untuk memastikan ketahanan akun tetap optimal sejak hari pertama aktif di VPS.',
         },
         {
-          title: 'Diversifikasi Lintas Timeframe',
-          body: 'Menggabungkan EHSS (M1) dan EFM-04 (M15) dalam COMBO 2 mendongkrak konsistensi ke 18/24 bulan hijau (75%) dengan rasio Calmar 4.62.',
+          title: 'Diversifikasi Lintas Rezim Pasar',
+          body: 'Menggabungkan Ethereaa High-Speed Scalper (EHSS) dan Ethereaa Fibo Momentum (EFM) dalam COMBO 2 mendongkrak konsistensi ke 18/24 bulan hijau (75%) dengan Calmar 4.62.',
         },
         {
-          title: 'Spread Guard & Session Window',
-          body: 'Hanya aktif pada jam likuiditas puncak 07:00–19:00 UTC (15:00–03:00 WITA) serta memfilter lonjakan spread broker yang tidak efisien.',
+          title: 'Spread Guard & Filter Sesi Likuid',
+          body: 'Aktif secara adaptif pada sesi likuiditas utama pasar emas serta otomatis memfilter lonjakan spread broker yang tidak efisien.',
         },
         {
-          title: 'Magic Number Terisolasi Rapi',
-          body: 'Setiap mesin berjalan dengan Magic Number terpisah sehingga COMBO 2 (EHSS + EFM) bisa beroperasi bersamaan di satu akun Hedge tanpa bentrok.',
+          title: 'Smart Order Isolation Multi-EA',
+          body: 'Setiap mesin mengelola order secara terisolasi sehingga COMBO 2 (EHSS + EFM) dapat berjalan bersamaan di satu akun Hedge dengan rapi tanpa bentrok.',
         },
       ],
     },
@@ -333,7 +333,7 @@ export const I18N: Record<Lang, Dict> = {
       safeBadge: 'PROFIL MODAL OPTIMAL (ZERO MC)',
       sizingBadge: 'REKOMENDASI SKALA MODAL',
       blindUnavailable:
-        'Info: Uji Blind OOS 2022–2024 tersedia khusus untuk melihat konsistensi jangka panjang EFM v1.10 (+$133.19, Boot 99.0%) dan profil rezim EGB. Klik tab EFM atau EGB untuk melihat datanya.',
+        'Info: Uji Blind OOS 2022–2024 tersedia khusus untuk melihat konsistensi jangka panjang EFM — Ethereaa Fibo Momentum (+$133.19, Boot 99.0%) dan profil rezim EGB — Ethereaa Gold Breakthrough. Klik tab EFM atau EGB untuk melihat datanya.',
       hoverHint: 'Arahkan kursor atau sentuh batang bulan untuk detail PnL & saldo kumulatif.',
     },
     pricing: {
@@ -384,7 +384,7 @@ export const I18N: Record<Lang, Dict> = {
       nameLabel: 'Nama / Panggilan Anda (Opsional)',
       namePlaceholder: 'Contoh: Budi / Andi',
       mt5IdLabel: 'Nomor Akun MT5 (Opsional — bisa menyusul)',
-      mt5IdPlaceholder: 'Contoh: 128998648',
+      mt5IdPlaceholder: 'Contoh: 880123456',
       methodHeading: '3. Pilih Metode Pembayaran',
       tabQris: 'QRIS Indonesia (Rp)',
       tabUsdt: 'USDT / Crypto (BEP20)',
@@ -431,32 +431,32 @@ export const I18N: Record<Lang, Dict> = {
       subtitle: 'Jawaban ringkas seputar cara kerja ketiga mesin, broker, VPS, dan proses aktivasi.',
       items: [
         {
-          q: 'Apa keunggulan memiliki 3 mesin (EHSS, EFM, EGB) sekaligus dalam satu lisensi?',
-          a: 'Setiap mesin menangkap peluang berbeda di pasar emas: EHSS v6.21 memaksimalkan frekuensi scalping mean-reversion M1 (8.888 trade/2th), EFM v1.10 menangkap retracement momentum Fibonacci M15 dengan konsistensi 4 tahun, dan EGB menunggangi tren besar H1/H4 dengan Profit Factor 1.44. Semuanya sudah termasuk dalam 1 paket lisensi.',
+          q: 'Apa kepanjangan dan perbedaan EHSS, EFM, dan EGB?',
+          a: 'EHSS adalah Ethereaa High-Speed Scalper (mesin scalping cepat 2 arah berfrekuensi tinggi, 8.888 transaksi/2th). EFM adalah Ethereaa Fibo Momentum (mesin pullback momentum terukur dengan rekam jejak konsisten 4 tahun). EGB adalah Ethereaa Gold Breakthrough (mesin swing breakout tren emas ber-Profit Factor 1.44). Ketiganya sudah termasuk dalam 1 paket lisensi.',
         },
         {
-          q: 'Mengapa COMBO 2 (EHSS + EFM-04) menjadi preset unggulan untuk modal mulai $200?',
-          a: 'Karena korelasi bulanan antara EHSS dan EFM mendekati nol (r ≈ +0.01). Saat keduanya berjalan paralel di akun $200 pada uji 161,5 juta real ticks pasca-komisi $7/lot, COMBO 2 mencatatkan net +$801.56 (+400.8%), 18/24 bulan positif (75%), dan rasio Calmar terbaik di angka 4.62.',
+          q: 'Mengapa COMBO 2 (EHSS + EFM) menjadi portofolio unggulan untuk modal mulai $200?',
+          a: 'Karena korelasi bulanan antara EHSS dan EFM mendekati nol (independen). Saat keduanya berjalan paralel pada uji 161,5 juta real ticks pasca-komisi $7/lot, COMBO 2 mencatatkan net +$801.56 (+400.8%), 18/24 bulan positif (75%), dan rasio Calmar terbaik di angka 4.62.',
         },
         {
-          q: 'Berapa modal yang paling ideal untuk masing-masing strategi?',
-          a: 'Untuk modal mulai $200 Raw, pilih COMBO 2, COMBO 3, atau EHSS Solo. Untuk akselerasi profit dengan COMBO 1 (+$923.87, Boot 99.95%), optimal mulai $300–$500 Raw. Sedangkan mesin swing breakout EGB (+$1,248.60, PF 1.44) paling nyaman dijalankan pada modal $500+ Raw atau akun Cent 20,000 USC.',
+          q: 'Berapa modal yang paling ideal untuk masing-masing mesin?',
+          a: 'Untuk modal mulai $200 Raw, pilih COMBO 2, COMBO 3 (Conservative), atau EHSS Solo. Untuk akselerasi profit dengan COMBO 1 (+$923.87, Boot 99.95%), optimal mulai $300–$500 Raw. Sedangkan Ethereaa Gold Breakthrough / EGB (+$1,248.60, PF 1.44) paling nyaman dijalankan pada modal $500+ Raw atau akun Cent 20,000 USC.',
         },
         {
           q: 'Apakah angka audit sudah termasuk komisi dan spread broker?',
-          a: 'Ya. Seluruh metrik bersumber dari data tick asli MT5 (Model=4, 100% quality) dan sudah dipotong penuh komisi Exness Raw Spread sebesar $7,00 per 1,00 lot ($0,07 per 0,01 lot) di setiap transaksi.',
+          a: 'Ya. Seluruh metrik bersumber dari data tick asli MT5 (Model=4, 100% quality) dan sudah dipotong penuh komisi Raw Spread sebesar $7,00 per 1,00 lot di setiap transaksi.',
         },
         {
           q: 'Apakah sistem menggunakan Martingale atau Grid berisiko tinggi?',
-          a: 'Tidak. EHSS dan EGB adalah 100% single-shot dengan Hard Stop-Loss di setiap posisi. EFM memakai maksimal 2 layer limit presisi (EFM-04) yang seluruhnya terlindungi Unified Hard SL di Fibonacci 0.786.',
+          a: 'Tidak. EHSS dan EGB bekerja single-shot dengan Hard Stop-Loss di setiap posisi. EFM memakai eksekusi pullback terukur yang seluruhnya terlindungi Unified Hard Stop-Loss.',
         },
         {
           q: 'Bagaimana EA menghadapi berita high-impact seperti CPI, NFP, dan FOMC?',
-          a: 'EHSS v6.21 dan EFM v1.10 dilengkapi modul MQL5 Native Economic Calendar News Shield bawaan yang otomatis memblokir entry baru 30 menit sebelum hingga 30 menit sesudah rilis berita USD High-Impact.',
+          a: 'EHSS dan EFM dilengkapi modul MQL5 Native Economic Calendar News Shield bawaan yang otomatis memproteksi eksekusi di sekitar rilis berita USD berdampak tinggi.',
         },
         {
           q: 'Broker dan VPS apa yang disarankan?',
-          a: 'Disarankan menggunakan akun Raw Spread / Zero Spread MT5 Hedge (seperti Exness Raw Spread dengan spread XAUUSD tipis) dan VPS Singapore 24/7 agar eksekusi rendah latensi. Tim kami siap memandu setup via WhatsApp.',
+          a: 'Disarankan menggunakan akun Raw Spread / Zero Spread MT5 Hedge dengan spread XAUUSD tipis dan VPS Singapore 24/7 agar eksekusi rendah latensi. Tim kami siap memandu setup via WhatsApp.',
         },
         {
           q: 'Bagaimana cara aktivasi setelah transfer QRIS atau USDT?',
@@ -483,7 +483,7 @@ export const I18N: Record<Lang, Dict> = {
     dialogs: {
       close: 'Tutup',
       legalTitle: 'Pengungkapan Risiko, Privasi & Ketentuan — Ethereaa Digital Service',
-      specsTitle: 'Lembar Parameter Teknis Mesin',
+      specsTitle: 'Profil & Keunggulan Mesin',
     },
   },
 
@@ -507,7 +507,7 @@ export const I18N: Record<Lang, Dict> = {
       titleHighlight: 'Automation',
       titleSuffix: ', Audited Across 161.5M Real Ticks.',
       subtitle:
-        'An institutional-grade MetaTrader 5 Expert Advisor suite engineered for XAUUSD — uniting EHSS (M1 High-Speed Scalper), EFM (M15 Fibo Momentum), and EGB (H1/H4 Trend Breakthrough). Fully audited post-broker commission with built-in MQL5 USD News Shield.',
+        'An institutional-grade MetaTrader 5 Expert Advisor suite engineered for XAUUSD — uniting three proprietary engines: EHSS (Ethereaa High-Speed Scalper), EFM (Ethereaa Fibo Momentum), and EGB (Ethereaa Gold Breakthrough), backed by automated USD News Shield protection.',
       ctaPrimary: 'Order & Checkout',
       ctaSecondary: 'Explore Audit Lab',
       trust: [
@@ -523,22 +523,22 @@ export const I18N: Record<Lang, Dict> = {
         { value: '18 / 24', label: 'Green Months (75%)' },
       ],
       liveBannerTitle: 'Verified Live VPS Telemetry',
-      liveBannerMeta: 'COMBO 2 (EHSS v6.21 + EFM-04) · Exness-MT5Real7 · $200 → $216.38 (+8.19%) · News Shield Active',
+      liveBannerMeta: 'COMBO 2 (EHSS + EFM Dual-Engine) · Verified Live Real Account · $200 → $216.38 (+8.19%) · News Shield Active',
     },
     why: {
       eyebrow: 'WHY ETHEREAA DIGITAL SERVICE',
       title: 'Three Complementary Gold Engines in One Ecosystem',
       subtitle:
-        'Instead of relying on a single fragile pattern or high-risk martingale grids, Ethereaa Digital Service unites three distinct XAUUSD engines engineered for sustainable portfolio growth.',
+        'Instead of relying on a single fragile pattern or high-risk martingale grids, Ethereaa Digital Service unites three distinct proprietary XAUUSD engines engineered for sustainable portfolio growth.',
       cardTitle: 'Algorithmic Engineering Standards Built for Modern Traders',
       points: [
         {
-          title: 'Three Complementary Gold Regimes (M1 · M15 · H1/H4)',
-          body: 'EHSS harvests high-speed M1 mean-reversion, EFM captures M15 Fibonacci momentum pullbacks, and EGB rides major H1/H4 trend expansions with near-zero return correlation.',
+          title: '3-Engine Synergy: EHSS, EFM & EGB',
+          body: 'Ethereaa High-Speed Scalper (EHSS) harvests rapid intraday reversions, Ethereaa Fibo Momentum (EFM) captures measured pullback impulses, and Ethereaa Gold Breakthrough (EGB) rides major macro trends.',
         },
         {
           title: 'Net Figures Post-Full $7.00/Lot Commission',
-          body: 'Every published metric deducts real Exness Raw Spread spreads and commissions across 161.5 million genuine MT5 ticks — realistic and reproducible.',
+          body: 'Every published metric reflects real Raw Spread commissions across 161.5 million genuine MT5 ticks — realistic and verified.',
         },
         {
           title: 'Strict Hard Stop-Loss & Zero Martingale',
@@ -546,20 +546,20 @@ export const I18N: Record<Lang, Dict> = {
         },
         {
           title: 'Automatic MQL5 Calendar USD News Shield',
-          body: 'Connected natively to MT5 economic calendar feeds — automatically halting fresh entries ±30 minutes around CPI, NFP, and FOMC events.',
+          body: 'Connected natively to MT5 economic calendar feeds — automatically shielding execution around high-impact CPI, NFP, and FOMC events.',
         },
         {
           title: '1-Click VPS Presets + Direct WhatsApp Support',
-          body: 'Delivered with audited .ex5 binaries, capital-matched .set presets ($200 to $500+/Cent), and direct setup guidance via WhatsApp.',
+          body: 'Delivered with licensed .ex5 binaries, ready-to-run capital presets ($200 to $500+/Cent), and direct setup guidance via WhatsApp.',
         },
       ],
     },
     engines: {
       eyebrow: '3-ENGINE ECOSYSTEM + LIVE PORTFOLIO',
-      title: 'Explore EHSS, EFM, EGB & COMBO 2 Synergy',
+      title: 'Meet EHSS, EFM, EGB & COMBO 2 Synergy',
       subtitle:
-        'Compare each engine profile and choose the ideal setup matched to your MT5 deposit size and growth goal.',
-      openSpecs: 'Inspect Technical Sheet',
+        'Each acronym represents a dedicated gold engine inside our suite. Switch tabs below to compare performance and ideal account sizing.',
+      openSpecs: 'View Profile & Highlights',
       selectForCalc: 'Order License Now',
       metrics: {
         net: '24M Net (Post-$7/lot)',
@@ -577,27 +577,27 @@ export const I18N: Record<Lang, Dict> = {
       items: [
         {
           title: 'Native MQL5 USD News Shield',
-          body: 'Reads CPI, NFP, and FOMC releases straight from MT5 servers — pausing fresh entries ±30 minutes around high-impact news and cleaning pending orders.',
+          body: 'Reads CPI, NFP, and FOMC schedules straight from MT5 servers — automatically protecting entries around high-impact USD news.',
         },
         {
-          title: 'Single-Shot & Controlled Micro Lots',
-          body: 'EHSS and EGB execute strictly single-shot 0.01 lots. EFM caps entries to 2 precision Fibonacci limits backed by one Unified Hard SL at 0.786.',
+          title: 'Controlled Micro Exposure & Hard SL',
+          body: 'EHSS and EGB execute strictly single-shot micro lots with Hard Stop-Losses. EFM bounds pullback exposure under one Unified Hard SL.',
         },
         {
           title: 'Cold-Start Stress Verified',
           body: 'Every configuration is audited across historical start dates to keep account resilience steady from day one on your VPS.',
         },
         {
-          title: 'Cross-Timeframe Diversification',
-          body: 'Pairing EHSS (M1) and EFM-04 (M15) inside COMBO 2 lifts consistency to 18/24 green months (75%) with a 4.62 Calmar ratio.',
+          title: 'Cross-Regime Diversification',
+          body: 'Pairing Ethereaa High-Speed Scalper (EHSS) and Ethereaa Fibo Momentum (EFM) inside COMBO 2 lifts consistency to 18/24 green months (75%) with a 4.62 Calmar ratio.',
         },
         {
-          title: 'Spread Guard & Liquid Session Gate',
-          body: 'Operates strictly during peak liquidity hours (07:00–19:00 UTC) while filtering inefficient broker spread spikes automatically.',
+          title: 'Spread Guard & Liquid Session Filter',
+          body: 'Operates adaptively during peak gold liquidity windows while filtering inefficient broker spread spikes automatically.',
         },
         {
-          title: 'Isolated Magic Numbers',
-          body: 'Independent Magic Numbers allow COMBO 2 (EHSS + EFM) to run seamlessly side-by-side on one MT5 Hedge account.',
+          title: 'Smart Multi-EA Order Isolation',
+          body: 'Each engine manages orders independently so COMBO 2 (EHSS + EFM) runs seamlessly side-by-side on one MT5 Hedge account.',
         },
       ],
     },
@@ -637,7 +637,7 @@ export const I18N: Record<Lang, Dict> = {
       safeBadge: 'OPTIMAL CAPITAL TIER (ZERO MC)',
       sizingBadge: 'CAPITAL SCALING GUIDE',
       blindUnavailable:
-        'Note: 2022–2024 Blind OOS data is available for long-horizon EFM v1.10 (+$133.19, 99.0% Boot) and EGB regime inspection. Click EFM or EGB to view.',
+        'Note: 2022–2024 Blind OOS data is available for long-horizon EFM — Ethereaa Fibo Momentum (+$133.19, 99.0% Boot) and EGB — Ethereaa Gold Breakthrough regime inspection. Click EFM or EGB to view.',
       hoverHint: 'Hover or tap any monthly bar to inspect exact monthly PnL and cumulative equity.',
     },
     pricing: {
@@ -688,7 +688,7 @@ export const I18N: Record<Lang, Dict> = {
       nameLabel: 'Your Name (Optional)',
       namePlaceholder: 'Example: Alex / Budi',
       mt5IdLabel: 'MT5 Account Number (Optional — can provide later)',
-      mt5IdPlaceholder: 'Example: 128998648',
+      mt5IdPlaceholder: 'Example: 880123456',
       methodHeading: '3. Choose Payment Method',
       tabQris: 'QRIS Indonesia (IDR)',
       tabUsdt: 'USDT / Crypto (BEP20)',
@@ -735,28 +735,28 @@ export const I18N: Record<Lang, Dict> = {
       subtitle: 'Quick answers regarding our three engines, brokers, VPS, and WhatsApp activation.',
       items: [
         {
-          q: 'What is the advantage of getting all 3 engines (EHSS, EFM, EGB) in one license?',
-          a: 'Each engine captures a distinct gold market edge: EHSS v6.21 powers high-speed M1 mean-reversion scalping (8,888 trades/2yr), EFM v1.10 captures M15 Fibonacci momentum pullbacks with 4-year consistency, and EGB rides major H1/H4 trends at Profit Factor 1.44 — all bundled in a single license.',
+          q: 'What do EHSS, EFM, and EGB stand for — and how do they differ?',
+          a: 'EHSS stands for Ethereaa High-Speed Scalper (high-frequency two-way gold scalper, 8,888 trades/2yr). EFM stands for Ethereaa Fibo Momentum (measured momentum pullback engine proven across 4 years). EGB stands for Ethereaa Gold Breakthrough (macro swing breakout engine with 1.44 Profit Factor). All three are bundled in one license.',
         },
         {
-          q: 'Why is COMBO 2 (EHSS + EFM-04) our flagship preset for $200+ accounts?',
-          a: 'EHSS and EFM exhibit near-zero monthly return correlation (r ≈ +0.01). Combined across 161.5M real ticks post-$7/lot commission, COMBO 2 delivers +$801.56 (+400.8%), 18/24 green months (75%), and a portfolio-leading 4.62 Calmar ratio.',
+          q: 'Why is COMBO 2 (EHSS + EFM) our flagship portfolio for $200+ accounts?',
+          a: 'EHSS and EFM exhibit near-zero monthly return correlation. Combined across 161.5M real ticks post-$7/lot commission, COMBO 2 delivers +$801.56 (+400.8%), 18/24 green months (75%), and a portfolio-leading 4.62 Calmar ratio.',
         },
         {
           q: 'What starting balance fits each engine best?',
-          a: 'Start from $200 Raw for COMBO 2, COMBO 3, or EHSS Solo. Scale into COMBO 1 (+$923.87, 99.95% Boot) from $300–$500 Raw. Deploy EGB (+$1,248.60, PF 1.44) comfortably on $500+ Raw or 20,000 USC Cent accounts.',
+          a: 'Start from $200 Raw for COMBO 2, COMBO 3 (Conservative), or EHSS Solo. Scale into COMBO 1 (+$923.87, 99.95% Boot) from $300–$500 Raw. Deploy Ethereaa Gold Breakthrough / EGB (+$1,248.60, PF 1.44) comfortably on $500+ Raw or 20,000 USC Cent accounts.',
         },
         {
           q: 'Are broker spreads and commissions deducted in the Audit Lab?',
-          a: 'Yes. All figures come from MT5 100% Real Ticks (Model=4) with exact Exness Raw Spread commissions ($7.00/lot) deducted on every trade.',
+          a: 'Yes. All figures come from MT5 100% Real Ticks (Model=4) with exact Raw Spread commissions ($7.00/lot) deducted on every trade.',
         },
         {
           q: 'Do any Ethereaa engines rely on Martingale or open-ended grids?',
-          a: 'Never. EHSS and EGB are 100% single-shot with Hard Stop-Losses. EFM caps exposure to 2 measured Fibonacci limits protected by one Unified Hard SL at 0.786.',
+          a: 'Never. EHSS and EGB are strictly single-shot with Hard Stop-Losses. EFM bounds pullback exposure under one Unified Hard Stop-Loss.',
         },
         {
           q: 'How are high-impact USD news events (CPI, NFP, FOMC) managed?',
-          a: 'Both EHSS v6.21 and EFM v1.10 feature native MQL5 Economic Calendar News Shield filtering, blocking fresh entries ±30 minutes around high-impact USD releases.',
+          a: 'Both EHSS and EFM integrate native MQL5 Economic Calendar News Shield filtering, automatically protecting execution around high-impact USD releases.',
         },
         {
           q: 'Which broker account type and VPS are recommended?',
@@ -787,7 +787,7 @@ export const I18N: Record<Lang, Dict> = {
     dialogs: {
       close: 'Close',
       legalTitle: 'Risk Disclosure, Privacy & Terms — Ethereaa Digital Service',
-      specsTitle: 'Engine Technical Parameter Sheet',
+      specsTitle: 'Engine Profile & Highlights',
     },
   },
 };

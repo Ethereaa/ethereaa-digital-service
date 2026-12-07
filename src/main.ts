@@ -269,12 +269,12 @@ function renderEnginePanel(): void {
       </div>
 
       <div class="engine-meta-grid">
-        <div class="meta-row"><span>Timeframe</span><span>${eng.timeframe}</span></div>
-        <div class="meta-row"><span>${isId ? 'Sesi Aktif' : 'Active Session'}</span><span>${eng.sessionUtc}</span></div>
-        <div class="meta-row"><span>${isId ? 'Eksposur Lot Maks' : 'Max Lot Exposure'}</span><span>${eng.maxConcurrentLot}</span></div>
+        <div class="meta-row"><span>${isId ? 'Nama Lengkap' : 'Full Name'}</span><span>${eng.fullName}</span></div>
+        <div class="meta-row"><span>${isId ? 'Profil Timeframe' : 'Execution Horizon'}</span><span>${eng.timeframe}</span></div>
+        <div class="meta-row"><span>${isId ? 'Sesi Aktif' : 'Active Session'}</span><span>${isId ? eng.sessionLabelId : eng.sessionLabelEn}</span></div>
+        <div class="meta-row"><span>${isId ? 'Eksposur Lot' : 'Lot Exposure'}</span><span>${eng.maxConcurrentLot}</span></div>
+        <div class="meta-row"><span>${isId ? 'Proteksi Berita' : 'News Protection'}</span><span>${isId ? eng.newsFilterId : eng.newsFilterEn}</span></div>
         <div class="meta-row"><span>${isId ? 'Modal Rekomendasi' : 'Recommended Capital'}</span><span>${eng.minCapitalLabel}</span></div>
-        <div class="meta-row"><span>Magic Number</span><span>${eng.magicNumber}</span></div>
-        <div class="meta-row"><span>${isId ? 'Rekomendasi Akun' : 'Recommended Account'}</span><span>${isId ? eng.recommendedAccountId : eng.recommendedAccountEn}</span></div>
       </div>
 
       <div class="honest-callout">
@@ -415,13 +415,13 @@ function openSpecsDialog(engineId: EngineId): void {
   bodyEl.innerHTML = `
     <h2>${isId ? eng.titleId : eng.titleEn}</h2>
     <p>${isId ? eng.strategyId : eng.strategyEn}</p>
-    <h2>${isId ? 'Spesifikasi & Parameter Terverifikasi' : 'Verified Parameters & Architecture'}</h2>
+    <h2>${isId ? 'Profil & Keunggulan Utama' : 'Core Profile & Highlights'}</h2>
     ${eng.specs
       .map(
         (sp) => `
       <div class="meta-row" style="margin-bottom:8px;">
         <span>${isId ? sp.keyId : sp.keyEn}</span>
-        <span>${sp.val}</span>
+        <span>${isId ? sp.valId : sp.valEn}</span>
       </div>`
       )
       .join('')}
@@ -517,6 +517,18 @@ function renderHomeView(d: (typeof I18N)['id'], waConsultUrl: string): string {
           <div class="hero-pill"><span class="pulse-dot" aria-hidden="true"></span> ${d.hero.pill}</div>
           <h1>${d.hero.titlePrefix}<span class="hl">${d.hero.titleHighlight}</span>${d.hero.titleSuffix}</h1>
           <p class="hero-sub">${d.hero.subtitle}</p>
+
+          <div class="hero-engines-strip" aria-label="Three Ethereaa Engines">
+            ${(['EHSS', 'EFM', 'EGB'] as EngineId[])
+              .map((id) => {
+                const e = ENGINES[id];
+                return `<button type="button" class="hero-engine-chip js-jump-engine" data-engine="${id}">
+                  <span class="hero-engine-code">${e.code}</span>
+                  <span class="hero-engine-full">${e.fullName}</span>
+                </button>`;
+              })
+              .join('')}
+          </div>
 
           <div class="hero-cta-row">
             <a href="/checkout" class="btn btn-primary js-go-checkout">${d.hero.ctaPrimary}</a>
@@ -684,8 +696,6 @@ function renderHomeView(d: (typeof I18N)['id'], waConsultUrl: string): string {
                   )
                   .join('')}
               </div>
-
-              <button type="button" class="btn btn-outline btn-sm" id="btn-export-audit">${d.audit.exportBtn}</button>
             </div>
 
             <div id="audit-blind-note" class="honest-callout" style="margin-bottom:16px;" hidden></div>
@@ -717,7 +727,7 @@ function renderHomeView(d: (typeof I18N)['id'], waConsultUrl: string): string {
                     const e = ENGINES[id];
                     const h = d.audit.tableHeaders;
                     return `<tr data-engine="${id}" class="${state.auditEngine === id ? 'active-row' : ''}">
-                      <th scope="row">${e.code} <span class="tab-badge">${e.badge}</span></th>
+                      <th scope="row">${e.code} <span class="tab-badge">${e.badge}</span><span class="table-subname">${e.fullName}</span></th>
                       <td data-label="${h[1]}">${e.super2yr.trades.toLocaleString('en-US')}</td>
                       <td data-label="${h[2]}">${e.super2yr.winRate.toFixed(1)}%</td>
                       <td data-label="${h[3]}">${e.super2yr.pf.toFixed(3)}</td>
@@ -1206,6 +1216,24 @@ function bindEvents(): void {
     });
   });
 
+  // Hero 3-Engine identity chips -> jump directly to #engines and activate tab
+  document.querySelectorAll<HTMLButtonElement>('.js-jump-engine').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const id = chip.dataset.engine as EngineId | undefined;
+      if (!id) return;
+      state.activeEngine = id;
+      const engTablistEl = document.getElementById('engine-tablist');
+      engTablistEl?.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((t) => {
+        const active = t.dataset.tabId === id;
+        t.setAttribute('aria-selected', String(active));
+        t.tabIndex = active ? 0 : -1;
+      });
+      document.getElementById('engine-panel-host')?.setAttribute('aria-labelledby', `eng-tab-${id}`);
+      renderEnginePanel();
+      document.getElementById('engines')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
   // Engine Explorer Tabs (home)
   const engTablist = document.getElementById('engine-tablist');
   if (engTablist) {
@@ -1262,27 +1290,6 @@ function bindEvents(): void {
       });
       renderAuditSection();
     });
-  });
-
-  document.getElementById('btn-export-audit')?.addEventListener('click', (e) => {
-    const btn = e.currentTarget as HTMLButtonElement;
-    const payload = {
-      brand: SITE_CONFIG.brandName,
-      commissionModel: '$7.00/lot ($0.07 per 0.01 lot Exness Raw Spread)',
-      liveVpsTelemetry: LIVE_VPS_TELEMETRY,
-      engines: ENGINES,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'ethereaa-digital-service-audit.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    btn.textContent = d.audit.exportDone;
-    window.setTimeout(() => {
-      btn.textContent = d.audit.exportBtn;
-    }, 2000);
   });
 
   // Pricing order CTA on home -> navigates straight to /checkout with tier selected
