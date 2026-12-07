@@ -77,7 +77,7 @@ let destroyHeroCanvas: (() => void) | null = null;
 
 // Clean bespoke inline SVGs (zero emojis as UI chrome)
 const SVG = {
-  logo: `<img src="/logo-ethereaa.png" alt="Logo Ethereaa Digital Service" class="brand-mark" width="38" height="38" />`,
+  logo: `<img src="/logo-ethereaa.png" alt="Logo Ethereaa Digital Service" class="brand-mark" width="44" height="44" />`,
   check: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
   bolt: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
   shield: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
