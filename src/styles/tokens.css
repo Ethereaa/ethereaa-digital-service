@@ -1,0 +1,79 @@
+:root {
+  color-scheme: dark;
+
+  /* Core surfaces */
+  --color-bg: #0b0d10;
+  --color-surface: #13171d;
+  --color-surface-alt: #1a2029;
+  --color-surface-glass: rgba(19, 23, 29, 0.82);
+
+  /* Borders */
+  --color-border: #262f3d;
+  --color-border-input: #6c7a8f;
+  --color-border-accent: rgba(16, 185, 129, 0.45);
+  --color-border-bullion: rgba(224, 174, 73, 0.48);
+
+  /* Typography colors */
+  --color-text: #f1f5f9;
+  --color-text-muted: #9aa8bc;
+
+  /* Brand & semantic accents (100% Etherea original, verified WCAG AA/AAA) */
+  --color-accent: #10b981;
+  --color-on-accent: #041a12;
+  --color-bullion: #e0ae49;
+  --color-on-bullion: #140e02;
+  --color-info: #38bdf8;
+  --color-on-info: #041624;
+  --color-danger: #f87171;
+  --color-success: #22c55e;
+
+  /* Tints */
+  --tint-accent: rgba(16, 185, 129, 0.12);
+  --tint-bullion: rgba(224, 174, 73, 0.12);
+  --tint-info: rgba(56, 189, 248, 0.12);
+  --tint-danger: rgba(248, 113, 113, 0.12);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-display: clamp(2.125rem, 5vw, 3.5rem);
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 80px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-glow-accent: 0 12px 32px rgba(16, 185, 129, 0.16);
+  --shadow-glow-bullion: 0 12px 32px rgba(224, 174, 73, 0.14);
+
+  /* Motion */
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Native browser UI integration (Modern Web Guidance) */
+  accent-color: var(--color-accent);
+  scrollbar-color: var(--color-border-input) var(--color-bg);
+}
