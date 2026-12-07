@@ -1,9 +1,20 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('eds-theme');
+          var theme = saved === 'dark' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute('content', theme);
+        } catch (_) {}
+      })();
+    </script>
     <meta
       name="description"
       content="Ethereaa Digital Service — Ekosistem Expert Advisor XAUUSD MetaTrader 5: EHSS (Ethereaa High-Speed Scalper), EFM (Ethereaa Fibo Momentum), dan EGB (Ethereaa Gold Breakthrough)."

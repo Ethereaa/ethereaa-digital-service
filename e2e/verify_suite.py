@@ -36,7 +36,23 @@ try:
 
         page.goto(URL, wait_until="networkidle", timeout=20000)
         page.wait_for_timeout(600)
-        page.screenshot(path=os.path.join(SHOT_DIR, "S01_hero_desktop.png"))
+        page.screenshot(path=os.path.join(SHOT_DIR, "L01_light_hero.png"))
+
+        # THEME-01: Default theme MUST be Light, toggle switches cleanly to Dark and persists on reload
+        def_theme = page.evaluate("document.documentElement.dataset.theme")
+        def_meta = page.evaluate("document.querySelector('meta[name=\"color-scheme\"]')?.content")
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(200)
+        dark_theme = page.evaluate("document.documentElement.dataset.theme")
+        page.screenshot(path=os.path.join(SHOT_DIR, "D01_dark_hero.png"))
+        page.reload(wait_until="networkidle")
+        persisted_dark = page.evaluate("document.documentElement.dataset.theme")
+        # Switch back to Light Mode so we capture ALL Light Mode sections cleanly!
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(200)
+        back_light = page.evaluate("document.documentElement.dataset.theme")
+        record("THEME-01", def_theme == "light" and def_meta == "light" and dark_theme == "dark" and persisted_dark == "dark" and back_light == "light",
+               f"default={def_theme}/{def_meta}, dark={dark_theme}, persisted={persisted_dark}, back={back_light}")
 
         # Check brand, zero QRIS on home, WhatsApp CTA, zero desktop overflow
         ov_desk = page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
@@ -64,6 +80,9 @@ try:
         combo_sel = page.get_by_role("tab", name="COMBO 2").get_attribute("aria-selected")
         record("F01-H1", ("+$674.70" in ehss_txt) and ("+$126.86" in efm_txt) and ("+$1,248.60" in egb_txt) and (combo_sel == "true"),
                f"EHSS/EFM/EGB verified & ArrowRight -> COMBO2={combo_sel}")
+        page.locator("#engines").scroll_into_view_if_needed()
+        page.wait_for_timeout(200)
+        page.screenshot(path=os.path.join(SHOT_DIR, "L02_light_engines.png"))
 
         page.locator("#btn-open-specs").click()
         dlg_open = page.evaluate("document.getElementById('specs-dialog').open")
@@ -74,17 +93,30 @@ try:
         # F01-E1: Audit Lab EGB $200 advisory (refined persuasive tone, not harsh alarmist)
         page.locator("#bukti").scroll_into_view_if_needed()
         page.locator(".js-audit-engine[data-engine='EGB']").click()
+        page.wait_for_timeout(250)
+        egb_pressed = page.locator(".js-audit-engine[data-engine='EGB']").get_attribute("aria-pressed")
+        combo_pressed = page.locator(".js-audit-engine[data-engine='COMBO2']").get_attribute("aria-pressed")
         g_cls = page.locator("#audit-guardrail").get_attribute("class") or ""
         g_txt = page.locator("#audit-guardrail").inner_text()
-        record("F01-E1", ("advisory" in g_cls) and ("REKOMENDASI SKALA MODAL" in g_txt), f"EGB advisory pill shown cleanly")
+        record("F01-E1", ("advisory" in g_cls) and ("REKOMENDASI SKALA MODAL" in g_txt) and (egb_pressed == "true") and (combo_pressed == "false"),
+               f"EGB advisory & pill state verified (egb={egb_pressed}, combo={combo_pressed})")
+        page.screenshot(path=os.path.join(SHOT_DIR, "L03_light_audit.png"))
+        page.locator("#audit-tbody").scroll_into_view_if_needed()
+        page.wait_for_timeout(200)
+        page.screenshot(path=os.path.join(SHOT_DIR, "L06_light_table.png"))
 
-        # F02: Home Calculator manual test
+        # F02: Home Calculator manual test + Pricing Light Mode shot
+        page.locator("#harga").scroll_into_view_if_needed()
+        page.wait_for_timeout(200)
+        page.screenshot(path=os.path.join(SHOT_DIR, "L04_light_pricing.png"))
         page.locator("#kalkulator").scroll_into_view_if_needed()
         page.locator("#calc-idr-rate").fill("16000")
         page.locator("#calc-myr-rate").fill("4.5")
         calc_usdt = page.locator("#calc-total-usdt").inner_text()
         calc_myr = page.locator("#calc-total-myr").inner_text()
         record("F02-E1", ("62.44 USDT" in calc_usdt) and ("280.97" in calc_myr), f"Home calc 999k IDR -> {calc_usdt} / {calc_myr}")
+        page.wait_for_timeout(200)
+        page.screenshot(path=os.path.join(SHOT_DIR, "L05_light_calc.png"))
 
         # F03: Pricing CTA navigates to dedicated /checkout route
         page.locator("#harga").scroll_into_view_if_needed()
@@ -116,6 +148,11 @@ try:
         record("CHK-USDT", ("0x3c4e7acd305ade7d12aa998fee2707c952812399" in wallet_txt) and ("USDT" in wa_usdt_preview) and ("✓" in copy_w_txt),
                f"USDT BEP20 wallet & WA USDT template verified")
         page.screenshot(path=os.path.join(SHOT_DIR, "S08_checkout_usdt.png"))
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(250)
+        page.screenshot(path=os.path.join(SHOT_DIR, "D02_dark_checkout.png"))
+        page.locator("#theme-toggle").click()
+        page.wait_for_timeout(250)
 
         # Switch to EN on /checkout & navigate back home
         page.locator(".lang-btn[data-lang='en']").click()
@@ -135,6 +172,9 @@ try:
         page.keyboard.press("Escape")
         legal_closed = not page.evaluate("document.getElementById('legal-dialog').open")
         record("F05-H1", faq0_exp == "true" and legal_open and legal_closed, "FAQ & legal dialog pass")
+        page.locator("#footer").scroll_into_view_if_needed()
+        page.wait_for_timeout(200)
+        page.screenshot(path=os.path.join(SHOT_DIR, "L07_light_footer.png"))
 
         # Mobile 390x844 on BOTH / and /checkout
         mctx = browser.new_context(viewport={"width": 390, "height": 844})
@@ -142,7 +182,9 @@ try:
         mpage.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
         mpage.on("pageerror", lambda e: page_errors.append(str(e)))
         mpage.goto(URL, wait_until="networkidle", timeout=20000)
+        mpage.wait_for_timeout(300)
         ov_mob_home = mpage.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+        mpage.screenshot(path=os.path.join(SHOT_DIR, "M01_mobile_home_390.png"))
         mpage.locator(".hero .js-go-checkout").click()
         mpage.wait_for_timeout(400)
         ov_mob_chk = mpage.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")

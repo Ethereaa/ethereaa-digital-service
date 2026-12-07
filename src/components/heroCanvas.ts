@@ -49,9 +49,10 @@ export function initHeroCanvas(canvas: HTMLCanvasElement): () => void {
 
   const draw = () => {
     ctx.clearRect(0, 0, width, height);
+    const isDark = document.documentElement.dataset.theme === 'dark';
 
-    // Subtle institutional gridlines
-    ctx.strokeStyle = 'rgba(38, 47, 61, 0.35)';
+    // Theme-matched institutional gridlines
+    ctx.strokeStyle = isDark ? 'rgba(38, 47, 61, 0.35)' : 'rgba(115, 101, 85, 0.14)';
     ctx.lineWidth = 1;
     const stepY = height / 6;
     for (let y = stepY; y < height; y += stepY) {
@@ -77,9 +78,9 @@ export function initHeroCanvas(canvas: HTMLCanvasElement): () => void {
     const range = maxP - minP + pad * 2;
     const toY = (p: number) => height - ((p - (minP - pad)) / range) * (height * 0.72) - height * 0.14;
 
-    // Smooth EMA reference line (bullion subtle glow)
+    // Smooth EMA reference line (warm bronze-gold in light, luminous gold in dark)
     ctx.beginPath();
-    ctx.strokeStyle = 'rgba(224, 174, 73, 0.22)';
+    ctx.strokeStyle = isDark ? 'rgba(224, 174, 73, 0.22)' : 'rgba(148, 93, 6, 0.24)';
     ctx.lineWidth = 1.6;
     for (let i = 0; i < visible; i++) {
       const c = candles[(startIdx + i) % candles.length];
@@ -90,13 +91,25 @@ export function initHeroCanvas(canvas: HTMLCanvasElement): () => void {
     }
     ctx.stroke();
 
-    // Candles (emerald up / muted crimson down)
+    // Theme-tuned candles (subtle, never clashing with foreground copy)
     for (let i = 0; i < visible; i++) {
       const c = candles[(startIdx + i) % candles.length];
       const x = i * spacing - subX;
       const up = c.c >= c.o;
-      const fill = up ? 'rgba(16, 185, 129, 0.28)' : 'rgba(248, 113, 113, 0.22)';
-      const wick = up ? 'rgba(16, 185, 129, 0.42)' : 'rgba(248, 113, 113, 0.34)';
+      const fill = isDark
+        ? up
+          ? 'rgba(16, 185, 129, 0.28)'
+          : 'rgba(248, 113, 113, 0.22)'
+        : up
+          ? 'rgba(4, 120, 87, 0.18)'
+          : 'rgba(185, 28, 28, 0.14)';
+      const wick = isDark
+        ? up
+          ? 'rgba(16, 185, 129, 0.42)'
+          : 'rgba(248, 113, 113, 0.34)'
+        : up
+          ? 'rgba(4, 120, 87, 0.28)'
+          : 'rgba(185, 28, 28, 0.22)';
 
       const yH = toY(c.h);
       const yL = toY(c.l);
@@ -131,13 +144,16 @@ export function initHeroCanvas(canvas: HTMLCanvasElement): () => void {
     if (!reducedMotion.matches) rafId = window.requestAnimationFrame(tick);
     else draw();
   };
+  const onThemeChange = () => draw();
   reducedMotion.addEventListener('change', onMotionChange);
   window.addEventListener('resize', resize);
+  window.addEventListener('eds-theme-change', onThemeChange);
   if (!reducedMotion.matches) rafId = window.requestAnimationFrame(tick);
 
   return () => {
     window.cancelAnimationFrame(rafId);
     window.removeEventListener('resize', resize);
+    window.removeEventListener('eds-theme-change', onThemeChange);
     reducedMotion.removeEventListener('change', onMotionChange);
   };
 }

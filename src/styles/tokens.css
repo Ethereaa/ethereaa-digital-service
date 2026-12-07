@@ -1,37 +1,58 @@
-:root {
-  color-scheme: dark;
+/* Ethereaa Digital Service — Dual-Theme Token System
+ * Default: Warm Porcelain Light Mode (23/23 WCAG AA/AAA verified via contrast.py)
+ * Toggle:  Obsidian Dark Mode (20/20 WCAG AA/AAA verified via contrast.py)
+ */
 
-  /* Core surfaces */
-  --color-bg: #0b0d10;
-  --color-surface: #13171d;
-  --color-surface-alt: #1a2029;
-  --color-surface-glass: rgba(19, 23, 29, 0.82);
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* Core surfaces (Warm Porcelain Ivory + Crisp White Cards) */
+  --color-bg: #fbf8f3;
+  --color-band-alt: #f2ebe0;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5efe6;
+  --color-surface-inner: #faf6ef;
+  --color-surface-glass: rgba(255, 255, 255, 0.92);
+  --color-nav-bg: rgba(251, 248, 243, 0.92);
 
   /* Borders */
-  --color-border: #262f3d;
-  --color-border-input: #6c7a8f;
-  --color-border-accent: rgba(16, 185, 129, 0.45);
-  --color-border-bullion: rgba(224, 174, 73, 0.48);
+  --color-border: #dfd3c2;
+  --color-border-subtle: rgba(115, 101, 85, 0.18);
+  --color-border-input: #736555;
+  --color-border-accent: rgba(4, 120, 87, 0.36);
+  --color-border-bullion: rgba(148, 93, 6, 0.38);
+  --color-border-info: rgba(3, 105, 161, 0.36);
+  --color-border-danger: rgba(185, 28, 28, 0.38);
 
   /* Typography colors */
-  --color-text: #f1f5f9;
-  --color-text-muted: #9aa8bc;
+  --color-text: #1a1214;
+  --color-text-muted: #59484b;
 
-  /* Brand & semantic accents (100% Etherea original, verified WCAG AA/AAA) */
-  --color-accent: #10b981;
-  --color-on-accent: #041a12;
-  --color-bullion: #e0ae49;
-  --color-on-bullion: #140e02;
-  --color-info: #38bdf8;
-  --color-on-info: #041624;
-  --color-danger: #f87171;
-  --color-success: #22c55e;
+  /* Brand & semantic accents (100% WCAG AA/AAA on #fbf8f3, #ffffff, #f2ebe0) */
+  --color-accent: #047857;
+  --color-on-accent: #ffffff;
+  --color-bullion: #945d06;
+  --color-on-bullion: #ffffff;
+  --color-info: #0369a1;
+  --color-on-info: #ffffff;
+  --color-danger: #b91c1c;
+  --color-success: #15803d;
 
   /* Tints */
-  --tint-accent: rgba(16, 185, 129, 0.12);
-  --tint-bullion: rgba(224, 174, 73, 0.12);
-  --tint-info: rgba(56, 189, 248, 0.12);
-  --tint-danger: rgba(248, 113, 113, 0.12);
+  --tint-accent: rgba(4, 120, 87, 0.09);
+  --tint-bullion: rgba(148, 93, 6, 0.09);
+  --tint-info: rgba(3, 105, 161, 0.09);
+  --tint-danger: rgba(185, 28, 28, 0.08);
+  --color-bar-track: rgba(115, 101, 85, 0.14);
+
+  /* Theme-aware gradients & overlays */
+  --bg-hero-vignette: radial-gradient(ellipse at 50% 35%, rgba(251, 248, 243, 0.25) 0%, rgba(251, 248, 243, 0.92) 86%);
+  --bg-thesis-grad: linear-gradient(155deg, #ffffff 0%, #f6efe4 100%);
+  --bg-featured-card: linear-gradient(180deg, rgba(148, 93, 6, 0.08) 0%, #ffffff 42%);
+  --bg-checkout-gate: linear-gradient(160deg, #ffffff 0%, #f4ece0 100%);
+  --bg-final-cta: radial-gradient(ellipse at 50% 0%, rgba(4, 120, 87, 0.10) 0%, #ffffff 74%);
+  --bg-dialog-backdrop: rgba(26, 18, 20, 0.48);
 
   /* Typography */
   --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
@@ -62,18 +83,77 @@
   --radius-xl: 20px;
   --radius-pill: 999px;
 
-  /* Shadows */
-  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
-  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55);
-  --shadow-glow-accent: 0 12px 32px rgba(16, 185, 129, 0.16);
-  --shadow-glow-bullion: 0 12px 32px rgba(224, 174, 73, 0.14);
+  /* Shadows (Soft warm editorial elevation in Light Mode) */
+  --shadow-card: 0 4px 20px rgba(26, 18, 20, 0.06), 0 1px 3px rgba(26, 18, 20, 0.05);
+  --shadow-pop: 0 16px 40px rgba(26, 18, 20, 0.14);
+  --shadow-glow-accent: 0 10px 26px rgba(4, 120, 87, 0.20);
+  --shadow-glow-bullion: 0 10px 26px rgba(148, 93, 6, 0.18);
 
   /* Motion */
   --motion-fast: 140ms;
   --motion-base: 220ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Native browser UI integration (Modern Web Guidance) */
+  accent-color: var(--color-accent);
+  scrollbar-color: var(--color-border-input) var(--color-bg);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Core surfaces (Obsidian Carbon + Graphite Slate) */
+  --color-bg: #0b0d10;
+  --color-band-alt: #13171d;
+  --color-surface: #13171d;
+  --color-surface-alt: #1a2029;
+  --color-surface-inner: #0b0d10;
+  --color-surface-glass: rgba(19, 23, 29, 0.84);
+  --color-nav-bg: rgba(11, 13, 16, 0.88);
+
+  /* Borders */
+  --color-border: #262f3d;
+  --color-border-subtle: rgba(38, 47, 61, 0.55);
+  --color-border-input: #6c7a8f;
+  --color-border-accent: rgba(16, 185, 129, 0.45);
+  --color-border-bullion: rgba(224, 174, 73, 0.48);
+  --color-border-info: rgba(56, 189, 248, 0.45);
+  --color-border-danger: rgba(248, 113, 113, 0.55);
+
+  /* Typography colors */
+  --color-text: #f1f5f9;
+  --color-text-muted: #9aa8bc;
+
+  /* Brand & semantic accents (100% WCAG AA/AAA on obsidian surfaces) */
+  --color-accent: #10b981;
+  --color-on-accent: #041a12;
+  --color-bullion: #e0ae49;
+  --color-on-bullion: #140e02;
+  --color-info: #38bdf8;
+  --color-on-info: #041624;
+  --color-danger: #f87171;
+  --color-success: #22c55e;
+
+  /* Tints */
+  --tint-accent: rgba(16, 185, 129, 0.12);
+  --tint-bullion: rgba(224, 174, 73, 0.12);
+  --tint-info: rgba(56, 189, 248, 0.12);
+  --tint-danger: rgba(248, 113, 113, 0.12);
+  --color-bar-track: rgba(38, 47, 61, 0.35);
+
+  /* Theme-aware gradients & overlays */
+  --bg-hero-vignette: radial-gradient(ellipse at 50% 35%, rgba(11, 13, 16, 0.28) 0%, #0b0d10 86%);
+  --bg-thesis-grad: linear-gradient(150deg, #13171d 0%, #1a2029 100%);
+  --bg-featured-card: linear-gradient(180deg, rgba(224, 174, 73, 0.10) 0%, #13171d 45%);
+  --bg-checkout-gate: linear-gradient(160deg, #0b0d10 0%, #1a2029 100%);
+  --bg-final-cta: radial-gradient(ellipse at 50% 0%, rgba(16, 185, 129, 0.16) 0%, #13171d 72%);
+  --bg-dialog-backdrop: rgba(5, 7, 10, 0.78);
+
+  /* Shadows */
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-glow-accent: 0 12px 32px rgba(16, 185, 129, 0.16);
+  --shadow-glow-bullion: 0 12px 32px rgba(224, 174, 73, 0.14);
+
   accent-color: var(--color-accent);
   scrollbar-color: var(--color-border-input) var(--color-bg);
 }

@@ -67,7 +67,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 80;
-  background: rgba(11, 13, 16, 0.88);
+  background: var(--color-nav-bg);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--color-border);
 }
@@ -174,6 +174,25 @@ body {
 .lang-btn[aria-pressed='true'] {
   background: var(--color-accent);
   color: var(--color-on-accent);
+}
+
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color var(--motion-fast), background var(--motion-fast), color var(--motion-fast);
+}
+
+.theme-btn:hover {
+  border-color: var(--color-bullion);
+  color: var(--color-bullion);
 }
 
 .mobile-menu-btn {
@@ -296,7 +315,7 @@ body {
 .hero-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 35%, rgba(11, 13, 16, 0.28) 0%, var(--color-bg) 86%);
+  background: var(--bg-hero-vignette);
   pointer-events: none;
 }
 
@@ -329,7 +348,7 @@ body {
   height: 8px;
   border-radius: 50%;
   background: var(--color-accent);
-  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 0 4px var(--tint-accent);
 }
 
 .hero h1 {
@@ -509,7 +528,7 @@ section.band {
 }
 
 section.band-alt {
-  background: var(--color-surface);
+  background: var(--color-band-alt);
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
 }
@@ -548,7 +567,7 @@ section.band-alt {
 .thesis-card {
   max-width: 920px;
   margin-inline: auto;
-  background: linear-gradient(150deg, var(--color-surface) 0%, var(--color-surface-alt) 100%);
+  background: var(--bg-thesis-grad);
   border: 1px solid var(--color-border-bullion);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
@@ -711,7 +730,7 @@ section.band-alt {
 .engine-status.role-info {
   background: var(--tint-info);
   color: var(--color-info);
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  border: 1px solid var(--color-border-info);
 }
 
 .engine-top h3 {
@@ -740,7 +759,7 @@ section.band-alt {
 }
 
 .mini-stat {
-  background: var(--color-bg);
+  background: var(--color-surface-inner);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
@@ -807,7 +826,7 @@ section.band-alt {
 
 .honest-callout.danger {
   background: var(--tint-danger);
-  border-color: rgba(248, 113, 113, 0.55);
+  border-color: var(--color-border-danger);
 }
 
 /* ==================== FEATURES & STEPS ==================== */
@@ -828,7 +847,7 @@ section.band-alt {
 
 section.band-alt .feature-card,
 section.band-alt .step-card {
-  background: var(--color-bg);
+  background: var(--color-surface);
 }
 
 .feature-card:hover,
@@ -880,7 +899,7 @@ section.band-alt .step-card {
 
 /* ==================== AUDIT LAB ==================== */
 .audit-shell {
-  background: var(--color-bg);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
@@ -971,7 +990,7 @@ section.band-alt .step-card {
 }
 
 .chart-card {
-  background: var(--color-surface);
+  background: var(--color-surface-inner);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
@@ -1017,7 +1036,7 @@ section.band-alt .step-card {
   position: relative;
   height: 100%;
   border: none;
-  background: rgba(38, 47, 61, 0.35);
+  background: var(--color-bar-track);
   border-radius: 4px;
   padding: 0;
   cursor: pointer;
@@ -1119,7 +1138,7 @@ section.band-alt .step-card {
 
 .audit-table tr.active-row th,
 .audit-table tr.active-row td {
-  background: rgba(16, 185, 129, 0.08);
+  background: var(--tint-accent);
 }
 
 .val-pos {
@@ -1203,7 +1222,7 @@ section.band-alt .step-card {
 
 .price-card.featured {
   border-color: var(--color-bullion);
-  background: linear-gradient(180deg, rgba(224, 174, 73, 0.1) 0%, var(--color-surface) 45%);
+  background: var(--bg-featured-card);
   box-shadow: var(--shadow-glow-bullion);
 }
 
@@ -1278,7 +1297,7 @@ section.band-alt .step-card {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
   padding-top: 6px;
-  border-top: 1px solid rgba(38, 47, 61, 0.5);
+  border-top: 1px solid var(--color-border-subtle);
 }
 
 .price-list li svg {
@@ -1301,7 +1320,7 @@ section.band-alt .step-card {
 .calc-box {
   max-width: 760px;
   margin-inline: auto;
-  background: var(--color-bg);
+  background: var(--color-surface);
   border: 1px solid var(--color-border-accent);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
@@ -1326,7 +1345,7 @@ section.band-alt .step-card {
 }
 
 .field-card {
-  background: var(--color-surface);
+  background: var(--color-surface-inner);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-4);
@@ -1342,7 +1361,7 @@ section.band-alt .step-card {
 
 .field-card input {
   width: 100%;
-  background: var(--color-bg);
+  background: var(--color-surface);
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius-sm);
   color: var(--color-text);
@@ -1408,7 +1427,7 @@ section.band-alt .step-card {
 }
 
 .pay-panel-inner {
-  background: var(--color-bg);
+  background: var(--color-surface-inner);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
@@ -1416,7 +1435,7 @@ section.band-alt .step-card {
 }
 
 .pay-panel-inner.qris {
-  border-color: rgba(248, 113, 113, 0.55);
+  border-color: var(--color-border-danger);
 }
 
 .pay-panel-inner.usdt {
@@ -1446,7 +1465,7 @@ section.band-alt .step-card {
 
 .warn-box {
   background: var(--tint-danger);
-  border: 1px solid rgba(248, 113, 113, 0.6);
+  border: 1px solid var(--color-border-danger);
   border-radius: var(--radius-md);
   padding: var(--space-4);
   margin-bottom: var(--space-4);
@@ -1473,6 +1492,7 @@ section.band-alt .step-card {
   background: #ffffff;
   padding: 10px;
   border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
   box-shadow: var(--shadow-card);
   margin-bottom: var(--space-4);
   max-width: 310px;
@@ -1578,7 +1598,7 @@ section.band-alt .step-card {
 .contact-card {
   max-width: 520px;
   margin-inline: auto;
-  background: var(--color-bg);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   padding: var(--space-6);
@@ -1590,9 +1610,9 @@ section.band-alt .step-card {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: var(--tint-info);
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  color: var(--color-info);
+  background: var(--tint-accent);
+  border: 1px solid var(--color-border-accent);
+  color: var(--color-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1666,13 +1686,13 @@ section.band-alt .step-card {
   padding: 0 var(--space-5) var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-  border-top: 1px solid rgba(38, 47, 61, 0.6);
+  border-top: 1px solid var(--color-border-subtle);
   padding-top: var(--space-3);
 }
 
 /* ==================== FINAL CTA & FOOTER ==================== */
 .final-cta {
-  background: radial-gradient(ellipse at 50% 0%, rgba(16, 185, 129, 0.16) 0%, var(--color-surface) 72%);
+  background: var(--bg-final-cta);
   border: 1px solid var(--color-border-accent);
   border-radius: var(--radius-xl);
   padding: var(--space-8) var(--space-6);
@@ -1729,7 +1749,7 @@ section.band-alt .step-card {
 
 .risk-box {
   background: var(--tint-danger);
-  border: 1px solid rgba(248, 113, 113, 0.45);
+  border: 1px solid var(--color-border-danger);
   border-radius: var(--radius-md);
   padding: var(--space-4);
   font-size: var(--text-xs);
@@ -1754,7 +1774,7 @@ section.band-alt .step-card {
 .checkout-gate-card {
   max-width: 780px;
   margin-inline: auto;
-  background: linear-gradient(160deg, var(--color-bg) 0%, var(--color-surface-alt) 100%);
+  background: var(--bg-checkout-gate);
   border: 1px solid var(--color-border-accent);
   border-radius: var(--radius-xl);
   padding: var(--space-7) var(--space-6);
@@ -1836,7 +1856,7 @@ section.band-alt .step-card {
   width: 100%;
   text-align: left;
   padding: var(--space-3) var(--space-4);
-  background: var(--color-bg);
+  background: var(--color-surface-inner);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text);
@@ -1881,7 +1901,7 @@ section.band-alt .step-card {
   padding: var(--space-4);
   margin-top: var(--space-4);
   border-radius: var(--radius-md);
-  background: var(--color-bg);
+  background: var(--color-surface-inner);
   border: 1px solid var(--color-border-bullion);
 }
 
@@ -1905,7 +1925,7 @@ section.band-alt .step-card {
   font-size: 0.78rem;
   line-height: 1.55;
   color: var(--color-text);
-  background: var(--color-bg);
+  background: var(--color-surface-inner);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: var(--space-3);
@@ -1959,7 +1979,7 @@ dialog.eq-dialog:modal {
 }
 
 dialog.eq-dialog::backdrop {
-  background: rgba(5, 7, 10, 0.78);
+  background: var(--bg-dialog-backdrop);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;

@@ -20,9 +20,11 @@ import {
 } from './components/calculator';
 
 type RouteView = 'home' | 'checkout';
+type ThemeMode = 'light' | 'dark';
 
 interface AppState {
   route: RouteView;
+  theme: ThemeMode;
   lang: Lang;
   activeEngine: EngineId;
   auditEngine: EngineId;
@@ -53,8 +55,32 @@ function parseRouteFromLocation(): {
 const initialUrl = parseRouteFromLocation();
 const initialTier = LICENSE_TIERS.find((t) => t.id === initialUrl.tier) ?? LICENSE_TIERS[2];
 
+function readInitialTheme(): ThemeMode {
+  try {
+    return localStorage.getItem('eds-theme') === 'dark' ? 'dark' : 'light';
+  } catch {
+    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  }
+}
+
+function applyTheme(next: ThemeMode, persist = true): void {
+  state.theme = next;
+  document.documentElement.dataset.theme = next;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.setAttribute('content', next);
+  if (persist) {
+    try {
+      localStorage.setItem('eds-theme', next);
+    } catch {
+      // ignore storage restrictions
+    }
+  }
+  window.dispatchEvent(new Event('eds-theme-change'));
+}
+
 const state: AppState = {
   route: initialUrl.route,
+  theme: readInitialTheme(),
   lang: 'id',
   activeEngine: 'COMBO2',
   auditEngine: 'COMBO2',
@@ -89,6 +115,8 @@ const SVG = {
   whatsapp: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
   menu: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
   arrowLeft: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+  sun: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+  moon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
 };
 
 const FEATURE_ICONS = [SVG.shield, SVG.layers, SVG.activity, SVG.cpu, SVG.clock, SVG.lock];
@@ -463,6 +491,32 @@ function renderNavbar(d: (typeof I18N)['id'], waConsultUrl: string): string {
         </nav>
 
         <div class="nav-actions">
+          <button
+            type="button"
+            class="theme-btn"
+            id="theme-toggle"
+            aria-pressed="${state.theme === 'dark'}"
+            aria-label="${
+              state.lang === 'id'
+                ? state.theme === 'dark'
+                  ? 'Ganti ke Mode Terang'
+                  : 'Ganti ke Mode Gelap'
+                : state.theme === 'dark'
+                  ? 'Switch to Light Mode'
+                  : 'Switch to Dark Mode'
+            }"
+            title="${
+              state.lang === 'id'
+                ? state.theme === 'dark'
+                  ? 'Mode Terang'
+                  : 'Mode Gelap'
+                : state.theme === 'dark'
+                  ? 'Light Mode'
+                  : 'Dark Mode'
+            }"
+          >
+            ${state.theme === 'dark' ? SVG.sun : SVG.moon}
+          </button>
           <div class="lang-toggle" role="group" aria-label="Language switcher">
             <button type="button" class="lang-btn" data-lang="id" aria-pressed="${state.lang === 'id'}">ID</button>
             <button type="button" class="lang-btn" data-lang="en" aria-pressed="${state.lang === 'en'}">EN</button>
@@ -851,7 +905,7 @@ function renderHomeView(d: (typeof I18N)['id'], waConsultUrl: string): string {
             <p>${d.contact.subtitle}</p>
           </div>
           <div class="contact-card">
-            <div class="contact-avatar" style="background:var(--tint-accent);border-color:var(--color-border-accent);color:var(--color-accent);">${SVG.whatsapp}</div>
+            <div class="contact-avatar">${SVG.whatsapp}</div>
             <p class="contact-handle">${SITE_CONFIG.whatsappDisplay}</p>
             <p class="contact-role">${d.contact.role}</p>
             <a href="${waConsultUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-full">${SVG.whatsapp} ${d.contact.btn}</a>
@@ -1161,6 +1215,13 @@ function renderApp(): void {
 function bindEvents(): void {
   const d = I18N[state.lang];
 
+  // Theme switcher (Light default <-> Dark)
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next: ThemeMode = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next, true);
+    renderApp();
+  });
+
   // Language switcher
   document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1442,7 +1503,18 @@ window.addEventListener('popstate', () => {
   renderApp();
 });
 
+window.addEventListener('storage', (e) => {
+  if (e.key === 'eds-theme') {
+    const next: ThemeMode = e.newValue === 'dark' ? 'dark' : 'light';
+    if (next !== state.theme) {
+      applyTheme(next, false);
+      renderApp();
+    }
+  }
+});
+
 async function bootstrap(): Promise<void> {
+  applyTheme(state.theme, false);
   renderApp();
   const rates = await fetchLiveFxRates();
   if (state.fx.mode === 'loading') {
